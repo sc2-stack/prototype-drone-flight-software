@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>X-BAT Drone Test Dashboard (0.3 prototype) December 2, 2026</title>
+<style>
+    :root {
+        --bg: #ffffff;
+        --panel: #f6f7f9;
+        --border: #dde1e8;
+        --text: #1a1d29;
+        --muted: #6b7280;
+        --accent: #3d6fd6;
+        --pass: #1a9850;
+        --fail: #c73e3e;
+    }
+    body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        padding: 32px;
+    }
+    .dashboard-header { margin-bottom: 28px; }
+    .documentation-links { display: flex; flex-wrap: wrap; gap: 10px 24px; }
+    .test-cases-link { display: inline-block; color: var(--accent); font-size: 14px; text-underline-offset: 3px; }
+    .brand-logo { display: block; width: 190px; max-width: 100%; height: auto; margin-bottom: 16px; }
+    h1 {
+        font-size: 20px;
+        margin: 0 0 24px;
+    }
+    .section-label {
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-size: 12px;
+        color: var(--muted);
+        margin: 0 0 10px;
+    }
+    .panel {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 20px;
+        max-width: 900px;
+    }
+    .panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+    }
+    .panel-header h2 {
+        font-size: 15px;
+        margin: 0;
+        font-weight: 600;
+    }
+    button {
+        background: var(--accent);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        padding: 8px 16px;
+        font-size: 13px;
+        cursor: pointer;
+    }
+    button:disabled {
+        opacity: 0.5;
+        cursor: default;
+    }
+    .status {
+        font-size: 13px;
+        font-weight: 600;
+        padding: 2px 10px;
+        border-radius: 12px;
+    }
+    .status.pass { background: rgba(62,207,111,0.15); color: var(--pass); }
+    .status.fail { background: rgba(240,84,84,0.15); color: var(--fail); }
+    .status.running { background: rgba(138,143,156,0.15); color: var(--muted); }
+    .implementation-group { margin: 24px 0; padding-top: 18px; border-top: 1px solid var(--border); }
+    .implementation-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; }
+    .implementation-heading h3 { font-size: 16px; margin: 0; }
+    .implementation-heading > code { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+    .implementation-row, .implementation-headers { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+    .implementation-headers { padding: 8px 0; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .implementation-row { padding: 12px 0; border-top: 1px solid var(--border); align-items: start; }
+    .implementation-source { min-width: 0; }
+    .implementation-source code { display: block; font-size: 12px; overflow-wrap: anywhere; }
+    .implementation-source span { display: block; font-size: 11px; color: var(--muted); margin-top: 6px; overflow-wrap: anywhere; }
+    .implementation-row button { max-width: 100%; text-align: left; }
+    .covered-control { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; scroll-margin-top: 24px; }
+    .coverage-link { font-size: 11px; color: var(--accent); text-underline-offset: 3px; }
+    .coverage-summary { margin: 0 0 16px; color: var(--muted); font-size: 12px; }
+    .coverage-target:target, .covered-control:target { outline: 3px solid #92b3f1; outline-offset: 6px; border-radius: 4px; }
+    .coverage-target { scroll-margin-top: 24px; }
+    .implementation-row button {
+        background: #eef1f7;
+        color: var(--text);
+        border: 1px solid var(--border);
+    }
+    .implementation-row button[data-module="full"] {
+        background: var(--accent);
+        border: none;
+        color: white;
+    }
+    .suite-failure { background: #fff4f4; color: #a72c2c; border: 1px solid #e8baba; }
+    .suite-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .suite-demo-control { display: inline-flex; flex-direction: column; gap: 5px; }
+    .implementation-row .negative-run { background: #fff4f4; color: #a72c2c; border-color: #e8baba; }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+    }
+    th, td {
+        text-align: left;
+        padding: 6px 10px;
+        border-bottom: 1px solid var(--border);
+    }
+    th {
+        color: var(--muted);
+        text-transform: uppercase;
+        font-size: 11px;
+        letter-spacing: 0.04em;
+    }
+    td.deployed-true {
+        color: var(--pass);
+        font-weight: 600;
+    }
+    .table-wrap {
+        max-height: 420px;
+        overflow-y: auto;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+    }
+    pre {
+        background: #f3f4f6;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 14px;
+        font-size: 12px;
+        line-height: 1.5;
+        overflow-x: auto;
+        max-height: 420px;
+        white-space: pre-wrap;
+        color: var(--text);
+        margin: 0;
+    }
+    .empty {
+        color: var(--muted);
+        font-size: 13px;
+    }
+    .flight-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 18px 0; }
+    .flight-summary dt { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .flight-summary dd { margin: 0; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    #flight-chart { display: block; width: 100%; max-height: 420px; background: white; border: 1px solid var(--border); border-radius: 6px; }
+    #flight-chart[hidden], #flight-empty[hidden] { display: none; }
+    .plot-grid { stroke: var(--border); stroke-width: 1; }
+    .plot-axis { stroke: #a0a8b8; stroke-width: 1; }
+    .plot-label { fill: var(--muted); font-size: 12px; }
+    .flight-note { color: var(--muted); font-size: 12px; line-height: 1.5; }
+    @media (max-width: 600px) {
+        body { padding: 16px; }
+        .panel { padding: 16px; }
+        .flight-summary { grid-template-columns: 1fr; gap: 12px; }
+        .panel-header { gap: 12px; flex-wrap: wrap; }
+        .table-wrap { overflow-x: auto; }
+        .implementation-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+        .implementation-source { grid-column: 1 / -1; }
+        .implementation-headers { display: none; }
+    }
+</style>
+</head>
+{% macro coverage_link(key) -%}
+<a class="coverage-link" href="{{ url_for('static', filename='test-cases.html') }}?control={{ key }}" aria-label="View related tests for {{ coverage[key].label }}">View related tests ({{ coverage[key].cases | length }})</a>
+{%- endmacro %}
+<body>
+    <header class="dashboard-header">
+        <img class="brand-logo" src="{{ url_for('static', filename='images/ShieldLogo.png') }}" alt="Shield" width="895" height="187">
+        <h1>X-BAT Drone Test Dashboard (0.3 prototype) December 2, 2026</h1>
+        <nav class="documentation-links" aria-label="Documentation">
+            <a class="test-cases-link" href="{{ url_for('static', filename='pdd.html') }}">Program Design Document →</a>
+            <a class="test-cases-link" href="{{ url_for('static', filename='test-case-document.html') }}">Test Case Document →</a>
+            <a class="test-cases-link" href="{{ url_for('static', filename='test-cases.html') }}">View all 104 test cases →</a>
+        </nav>
+    </header>
+
+    <h3 class="section-label">Program</h3>
+    <div class="panel coverage-target" id="control-program">
+        <p class="coverage-summary">Related tests document coverage; run badges show execution results. {{ coverage_link('program') }}</p>
+        <div class="panel-header">
+            <h2>Run a module</h2>
+            <span id="program-status" class="status" style="display:none"></span>
+        </div>
+
+        <p class="flight-note">Controls follow the C++ implementation folders. Each row pairs its normal run with an isolated negative scenario. Negative tests should return exit code 1 and leave saved mission configuration and telemetry unchanged.</p>
+
+        <section class="implementation-group" id="implementation-preparation" aria-labelledby="implementation-preparation-heading">
+            <div class="implementation-heading"><h3 id="implementation-preparation-heading">Preparation</h3><code>src/preparation/</code></div>
+            <p class="flight-note">Run each readiness check or the combined preflight review. X-BAT diagnostics use one simulated readiness flag for avionics, flight controls, and propulsion/thrust vectoring.</p>
+            <div class="implementation-headers" aria-hidden="true"><span>Implementation</span><span>Run</span><span>Negative test</span></div>
+            <div class="implementation-row">
+                <div class="implementation-source"><code>fuel.cpp</code><span>checkFuel()</span></div>
+                <div class="covered-control" id="control-fuel"><button class="module-run" data-module="fuel">Fuel</button>
+                    {{ coverage_link('fuel') }}</div>
+                <div class="covered-control" id="control-negative-fuel"><button class="module-run negative-run" data-negative-check="fuel">Empty fuel</button>
+                    {{ coverage_link('negative-fuel') }}</div>
+            </div>
+            <div class="implementation-row">
+                <div class="implementation-source"><code>diagnostics.cpp</code><span>checkDiagnostics()</span></div>
+                <div class="covered-control" id="control-diagnostics"><button class="module-run" data-module="diagnostics" title="Simulated aggregate readiness for avionics, flight controls, and propulsion/thrust vectoring">X-BAT diagnostics</button>
+                    {{ coverage_link('diagnostics') }}</div>
+                <div class="covered-control" id="control-negative-diagnostics"><button class="module-run negative-run" data-negative-check="diagnostics">Fail X-BAT diagnostics</button>
+                    {{ coverage_link('negative-diagnostics') }}</div>
+            </div>
+            <div class="implementation-row">
+                <div class="implementation-source"><code>power.cpp</code><span>checkPower()</span></div>
+                <div class="covered-control" id="control-power"><button class="module-run" data-module="power">Power</button>
+                    {{ coverage_link('power') }}</div>
+                <div class="covered-control" id="control-negative-power"><button class="module-run negative-run" data-negative-check="power">Power offline</button>
+                    {{ coverage_link('negative-power') }}</div>
+            </div>
+            <div class="implementation-row">
+                <div class="implementation-source"><code>navigation.cpp</code><span>checkNavigation()</span></div>
+                <div class="covered-control" id="control-navigation"><button class="module-run" data-module="navigation">Navigation</button>
+                    {{ coverage_link('navigation') }}</div>
+                <div class="covered-control" id="control-negative-navigation"><button class="module-run negative-run" data-negative-check="navigation">Navigation lock lost</button>
+                    {{ coverage_link('negative-navigation') }}</div>
+            </div>
+            <div class="implementation-row">
+                <div class="implementation-source"><code>communications.cpp</code><span>checkCommunicationsLink()</span></div>
+                <div class="covered-control" id="control-communications"><button class="module-run" data-module="communications">Communications</button>
+                    {{ coverage_link('communications') }}</div>
+                <div class="covered-control" id="control-negative-communications"><button class="module-run negative-run" data-negative-check="communications">Communications down</button>
+                    {{ coverage_link('negative-communications') }}</div>
+            </div>
+            <div class="implementation-row">
+                <div class="implementation-source"><code>preparation.cpp</code><span>prepareForFlight()</span></div>
+                <div class="covered-control" id="control-preparation"><button class="module-run" data-module="preparation">Preparation</button>
+                    {{ coverage_link('preparation') }}</div>
+                <div class="covered-control" id="control-negative-preparation"><button class="module-run negative-run" data-negative-check="preparation" title="Fail preparation with diagnosticsOk=false">Fail preparation</button>
+                    {{ coverage_link('negative-preparation') }}</div>
+            </div>
+        </section>
+
+        <section class="implementation-group" id="implementation-flight" aria-labelledby="implementation-flight-heading">
+            <div class="implementation-heading"><h3 id="implementation-flight-heading">Flight</h3><code>src/flight/</code></div>
+            <p class="flight-note">Run straight-line coordinate travel. The negative scenario rejects an invalid destination before liftoff.</p>
+            <div class="implementation-headers" aria-hidden="true"><span>Implementation</span><span>Run</span><span>Negative test</span></div>
+            <div class="implementation-row">
+                <div class="implementation-source"><code>flight.cpp + position.cpp</code><span>startFlight(), moveToward()</span></div>
+                <div class="covered-control" id="control-flight"><button class="module-run" data-module="flight">Flight</button>
+                    {{ coverage_link('flight') }}</div>
+                <div class="covered-control" id="control-negative-flight"><button class="module-run negative-run" data-negative-check="flight" title="Reject an invalid destination before flight starts">Invalid flight destination</button>
+                    {{ coverage_link('negative-flight') }}</div>
+            </div>
+        </section>
+
+        <section class="implementation-group" id="implementation-deployment" aria-labelledby="implementation-deployment-heading">
+            <div class="implementation-heading"><h3 id="implementation-deployment-heading">Deployment</h3><code>src/deployment/</code></div>
+            <p class="flight-note">Recheck power, navigation, and communications before payload release.</p>
+            <div class="implementation-headers" aria-hidden="true"><span>Implementation</span><span>Run</span><span>Negative test</span></div>
+            <div class="implementation-row">
+                <div class="implementation-source"><code>deployment.cpp</code><span>readyToDeploy()</span></div>
+                <div class="covered-control" id="control-deployment"><button class="module-run" data-module="deployment">Deployment</button>
+                    {{ coverage_link('deployment') }}</div>
+                <div class="covered-control" id="control-negative-deployment"><button class="module-run negative-run" data-negative-check="deployment" title="Fail deployment readiness with powerOk=false">Fail deployment</button>
+                    {{ coverage_link('negative-deployment') }}</div>
+            </div>
+        </section>
+
+        <section class="implementation-group" id="implementation-mission" aria-labelledby="implementation-mission-heading">
+            <div class="implementation-heading"><h3 id="implementation-mission-heading">Full mission</h3><code>src/main.cpp + src/mission/</code></div>
+            <p class="flight-note">Run the complete mission sequence. The negative scenario fails communications during preparation and aborts launch.</p>
+            <div class="implementation-headers" aria-hidden="true"><span>Implementation</span><span>Run</span><span>Negative test</span></div>
+            <div class="implementation-row">
+                <div class="implementation-source"><code>main.cpp + mission.cpp</code><span>runFullMission(), step()</span></div>
+                <div class="covered-control" id="control-full"><button class="module-run" data-module="full">Full Mission</button>
+                    {{ coverage_link('full') }}</div>
+                <div class="covered-control" id="control-negative-full"><button class="module-run negative-run" data-negative-check="full" title="Run a full mission with communications down; expect preparation to abort and log Failed">Fail full mission</button>
+                    {{ coverage_link('negative-full') }}</div>
+            </div>
+        </section>
+
+        <div id="program-output"><span class="empty">No run yet.</span></div>
+    </div>
+
+    <h3 class="section-label">Flight path</h3>
+    <div class="panel coverage-target" id="control-flight-path">
+        {{ coverage_link('flight-path') }}
+        <div class="panel-header">
+            <h2 id="flight-source">Latest full mission</h2>
+            <span id="flight-status" class="status running" role="status">No recorded mission</span>
+        </div>
+        <p class="flight-note">Recorded route in local coordinates, measured from launch (0, 0). Updated after a full mission or database refresh.</p>
+        <p id="flight-context" class="flight-note" role="status" hidden></p>
+        <dl class="flight-summary">
+            <div><dt>Last recorded position</dt><dd id="flight-position">—</dd></div>
+            <div><dt>Distance traveled</dt><dd id="flight-distance">—</dd></div>
+            <div><dt>Reached destination</dt><dd id="flight-destination">—</dd></div>
+        </dl>
+        <p id="flight-empty" class="empty">Loading recorded flight path…</p>
+        <svg id="flight-chart" viewBox="80 0 460 400" role="img" aria-label="Latest full mission flight path in local x and y coordinates" hidden></svg>
+        <p class="flight-note">Blue: launch and recorded route · Green: last position · Ring: destination reached · Red: failed mission. This is a completed-run view, not a live feed.</p>
+    </div>
+
+    <h3 class="section-label">Database</h3>
+    <div class="panel coverage-target" id="control-database">
+        {{ coverage_link('database') }}
+        <div class="panel-header">
+            <h2>telemetry.db</h2>
+            <div>
+                <span id="db-row-count" class="status running" style="display:none"></span>
+                <button id="db-refresh">Refresh</button>
+            </div>
+        </div>
+        <div id="db-output"><span class="empty">Not loaded yet. Click Refresh, or run the Full Mission above.</span></div>
+    </div>
+
+    <h3 class="section-label">Tests</h3>
+    <div class="panel coverage-target" id="control-cpp">
+        {{ coverage_link('cpp') }}
+        <div class="panel-header">
+            <h2>C++ tests (CMake + CTest)</h2>
+            <div class="suite-actions">
+                <span id="cpp-status" class="status" style="display:none"></span>
+                <button id="cpp-run">Run</button>
+                <div class="suite-demo-control coverage-target" id="control-cpp-failure">
+                    <button class="suite-failure" id="cpp-fail">Fail demo</button>
+                    {{ coverage_link('cpp-failure') }}
+                </div>
+            </div>
+        </div>
+        <p class="flight-note">Run executes the normal suite. Fail demo runs one deliberately incorrect assertion separately and should report a failure.</p>
+        <div id="cpp-output"><span class="empty">No run yet.</span></div>
+    </div>
+
+    <div class="panel coverage-target" id="control-python">
+        {{ coverage_link('python') }}
+        <div class="panel-header">
+            <h2>Python tests (pytest)</h2>
+            <div class="suite-actions">
+                <span id="python-status" class="status" style="display:none"></span>
+                <button id="python-run">Run</button>
+                <div class="suite-demo-control coverage-target" id="control-python-failure">
+                    <button class="suite-failure" id="python-fail">Fail demo</button>
+                    {{ coverage_link('python-failure') }}
+                </div>
+            </div>
+        </div>
+        <p class="flight-note">Run executes the normal suite. Fail demo runs one deliberately incorrect assertion separately and should report a failure.</p>
+        <div id="python-output"><span class="empty">No run yet.</span></div>
+    </div>
+
+    <script src="{{ url_for('static', filename='flight-path.js') }}"></script>
+    <script>
+        async function runSuite(name, endpoint, failureDemo = false) {
+            const buttons = [document.getElementById(name + "-run"), document.getElementById(name + "-fail")];
+            const status = document.getElementById(name + "-status");
+            const outputBox = document.getElementById(name + "-output");
+
+            buttons.forEach(button => button.disabled = true);
+            status.style.display = "inline-block";
+            status.className = "status running";
+            status.textContent = "Running...";
+            outputBox.innerHTML = "<span class=\"empty\">Running...</span>";
+
+            try {
+                const response = await fetch(endpoint, { method: "POST" });
+                const data = await response.json();
+
+                status.className = "status " + (!failureDemo && data.ok ? "pass" : "fail");
+                status.textContent = failureDemo
+                    ? (data.expected_failure ? "FAILED (expected)" : data.ok ? "UNEXPECTED PASS" : "ERROR")
+                    : (data.ok ? "PASS" : "FAIL");
+
+                const pre = document.createElement("pre");
+                pre.textContent = (failureDemo ? "Intentional suite failure demo\nStage: " + data.stage + "\nExit code: " + data.returncode + "\n\n" : "") + (data.output || "(no output)");
+                outputBox.innerHTML = "";
+                outputBox.appendChild(pre);
+            } catch (error) {
+                status.className = "status fail";
+                status.textContent = "ERROR";
+                outputBox.innerHTML = "<span class=\"empty\">Request failed: " + error + "</span>";
+            } finally {
+                buttons.forEach(button => button.disabled = false);
+            }
+        }
+
+        async function runModule(moduleName, negative = false) {
+            const buttons = document.querySelectorAll(".module-run");
+            const status = document.getElementById("program-status");
+            const outputBox = document.getElementById("program-output");
+
+            buttons.forEach((b) => (b.disabled = true));
+            status.style.display = "inline-block";
+            status.className = "status running";
+            status.textContent = "Running " + moduleName + "...";
+            outputBox.innerHTML = "<span class=\"empty\">Running " + moduleName + "...</span>";
+
+            try {
+                const endpoint = negative ? "/run/negative/" : "/run/program/";
+                const response = await fetch(endpoint + moduleName, { method: "POST" });
+                const data = await response.json();
+
+                status.className = "status " + (!negative && data.ok ? "pass" : "fail");
+                if (negative) {
+                    status.textContent = moduleName + ": " + (data.expected_failure ? "FAILED (expected)" : data.ok ? "UNEXPECTED PASS" : "ERROR");
+                } else {
+                    status.textContent = moduleName + ": " + (data.ok ? "RAN OK" : "FAILED");
+                }
+
+                const pre = document.createElement("pre");
+                pre.textContent = (negative && data.injected_fault ? "Injected fault: " + data.injected_fault + "\nExit code: " + data.returncode + "\n\n" : "") + (data.output || "(no output)");
+                outputBox.innerHTML = "";
+                outputBox.appendChild(pre);
+
+                const context = document.getElementById("flight-context");
+                if (negative && moduleName === "full" && data.telemetry_rows?.length) {
+                    renderFlightPath(data.telemetry_rows);
+                    document.getElementById("flight-source").textContent = "Negative full mission (isolated)";
+                    context.textContent = (data.expected_failure ? "This test mission failed during preparation because communications were down. " : "This isolated test mission had an unexpected result. ") + "Temporary telemetry is shown here; saved mission telemetry is unchanged. Refresh restores the saved full mission.";
+                    context.hidden = false;
+                } else if (moduleName === "full" && !negative) {
+                    await refreshDatabase();
+                } else {
+                    // Reload saved data so earlier isolated test plots are never mislabeled.
+                    await refreshDatabase();
+                    document.getElementById("flight-source").textContent = "Previous full mission";
+                    context.textContent = "The flight path below belongs to the previous saved full mission, not the " + moduleName + (negative ? " negative test." : " check or phase.");
+                    context.hidden = false;
+                }
+            } catch (error) {
+                status.className = "status fail";
+                status.textContent = "ERROR";
+                outputBox.innerHTML = "<span class=\"empty\">Request failed: " + error + "</span>";
+            } finally {
+                buttons.forEach((b) => (b.disabled = false));
+            }
+        }
+
+        async function refreshDatabase() {
+            const rowCount = document.getElementById("db-row-count");
+            const outputBox = document.getElementById("db-output");
+
+            rowCount.style.display = "inline-block";
+            rowCount.textContent = "Loading...";
+            outputBox.innerHTML = "<span class=\"empty\">Loading...</span>";
+
+            try {
+                const response = await fetch("/db/telemetry");
+                const data = await response.json();
+
+                if (!data.ok) {
+                    renderFlightPath([], data.message || "Could not load telemetry.");
+                    rowCount.textContent = "ERROR";
+                    outputBox.innerHTML = "<span class=\"empty\">" + data.message + "</span>";
+                    return;
+                }
+
+                renderFlightPath(data.rows, data.message || undefined);
+                document.getElementById("flight-source").textContent = "Latest full mission";
+                document.getElementById("flight-context").hidden = true;
+
+                if (data.rows.length === 0) {
+                    rowCount.textContent = "0 rows";
+                    outputBox.innerHTML = "<span class=\"empty\">" + (data.message || "No rows.") + "</span>";
+                    return;
+                }
+
+                rowCount.textContent = data.rows.length + " rows";
+
+                const table = document.createElement("table");
+                table.innerHTML =
+                    "<thead><tr><th>id</th><th>state</th><th>x (m)</th><th>y (m)</th><th>deployed</th></tr></thead>";
+                const tbody = document.createElement("tbody");
+
+                data.rows.forEach((row) => {
+                    const tr = document.createElement("tr");
+                    const coordinate = value => new Intl.NumberFormat(undefined, {maximumFractionDigits: 3}).format(value);
+                    [row.id, row.state, coordinate(row.x), coordinate(row.y), row.deployed].forEach((value, index) => {
+                        const cell = document.createElement("td");
+                        cell.textContent = value;
+                        if (index === 4 && row.deployed === "true") cell.className = "deployed-true";
+                        tr.appendChild(cell);
+                    });
+                    tbody.appendChild(tr);
+                });
+                table.appendChild(tbody);
+
+                const wrap = document.createElement("div");
+                wrap.className = "table-wrap";
+                wrap.appendChild(table);
+
+                outputBox.innerHTML = "";
+                outputBox.appendChild(wrap);
+            } catch (error) {
+                renderFlightPath([], "Could not load telemetry. Click Refresh to try again.");
+                rowCount.textContent = "ERROR";
+                outputBox.innerHTML = "<span class=\"empty\">Request failed: " + error + "</span>";
+            }
+        }
+
+        refreshDatabase();
+
+        document.getElementById("db-refresh").addEventListener("click", refreshDatabase);
+
+        document.querySelectorAll(".module-run").forEach((button) => {
+            button.addEventListener("click", () => runModule(button.dataset.module || button.dataset.negativeCheck, button.hasAttribute("data-negative-check")));
+        });
+
+        document.getElementById("cpp-fail").addEventListener("click", () => {
+            runSuite("cpp", "/run/cpp/failure", true);
+        });
+        document.getElementById("python-fail").addEventListener("click", () => {
+            runSuite("python", "/run/python/failure", true);
+        });
+        document.getElementById("cpp-run").addEventListener("click", () => {
+            runSuite("cpp", "/run/cpp");
+        });
+        document.getElementById("python-run").addEventListener("click", () => {
+            runSuite("python", "/run/python");
+        });
+    </script>
+</body>
+</html>

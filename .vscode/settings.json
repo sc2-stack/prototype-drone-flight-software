@@ -1,0 +1,10 @@
+{
+    "cmake.ctest.testExplorerIntegrationEnabled": true,
+    "cmake.debugConfig": {
+        "cwd": "${workspaceFolder}"
+    },
+    "python.defaultInterpreterPath": "${workspaceFolder}/python_tests/.venv/bin/python",
+    "python.testing.pytestEnabled": true,
+    "python.testing.pytestArgs": ["python_tests"],
+    "python.testing.unittestEnabled": false
+}

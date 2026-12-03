@@ -1,0 +1,10 @@
+build/
+*.db
+test_scratch_fail/
+python_tests/.venv/
+python_tests/__pycache__/
+.pytest_cache/
+.cache/
+.DS_Store
+__pycache__/
+*.dump

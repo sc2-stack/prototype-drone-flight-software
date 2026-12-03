@@ -1,0 +1,937 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>X-BAT Drone Test Cases</title>
+<style>
+:root { color-scheme: light; --ink:#1a1d29; --muted:#596273; --line:#dde1e8; --accent:#305fc1; }
+* { box-sizing: border-box; }
+body { margin:0; background:#f6f7f9; color:var(--ink); font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+main { max-width:1120px; margin:0 auto; padding:36px 24px 64px; }
+a { color:var(--accent); text-underline-offset:3px; }
+.logo { width:190px; height:auto; display:block; margin-bottom:24px; }
+h1 { font-size:clamp(26px,4vw,38px); letter-spacing:-.035em; margin:8px 0; line-height:1.2; }
+h2 { font-size:20px; margin:28px 0 12px; }
+.intro { max-width:780px; color:var(--muted); }
+.stats { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin:24px 0; }
+.stat { padding:18px 22px; background:white; border:1px solid var(--line); border-radius:10px; }
+.stat strong { display:block; font-size:30px; line-height:1.2; }.stat span { color:var(--muted); font-size:13px; }
+.controls { display:grid; grid-template-columns:2fr repeat(4,1fr); gap:12px; margin:20px 0 12px; }
+label { display:block; color:var(--muted); font-size:13px; }
+input,select { display:block; width:100%; padding:10px; margin-top:5px; border:1px solid #bcc5d2; border-radius:6px; background:white; color:var(--ink); font:inherit; }
+:focus-visible { outline:3px solid #5b8ff4; outline-offset:3px; }
+.note,#result-count { color:var(--muted); font-size:13px; }.legend { margin:14px 0; }
+.case { background:white; border:1px solid var(--line); border-radius:10px; padding:20px 24px; margin:12px 0; scroll-margin-top:20px; }
+.case:target { border-color:var(--accent); box-shadow:0 0 0 2px #305fc122; }
+.case-top { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.case-id { font-size:12px; font-weight:650; letter-spacing:.05em; }.priority { padding:2px 10px; font-size:12px; font-weight:650; border-radius:20px; background:#edf0f5; }
+.P0 { background:#fff0ed; color:#a23724; }.P1 { background:#eaf0fd; color:#305496; }.P2 { background:#eef1f5; color:#536174; }
+h3 { font-size:15px; line-height:1.5; margin:12px 0 6px; overflow-wrap:anywhere; }code { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:.9em; }
+.dashboard-links { font-size:12px; line-height:1.8; }
+.metadata,.source { color:var(--muted); font-size:12px; overflow-wrap:anywhere; }.scenario { font-size:14px; overflow-wrap:anywhere; }
+summary { cursor:pointer; color:var(--accent); font-size:13px; }details p { font-size:14px; max-width:900px; }
+footer { margin-top:32px; border-top:1px solid var(--line); padding-top:18px; color:var(--muted); font-size:13px; }
+[hidden] { display:none; }
+@media(max-width:650px) { main { padding:24px 16px; }.controls { grid-template-columns:1fr 1fr; }.controls label:first-child { grid-column:1/-1; }.case { padding:16px; }.stats { gap:8px; }.stat { padding:12px; }.stat strong { font-size:25px; } }
+@media print { body { background:white; }main { max-width:none; padding:0; }.controls,.back,.print-hint { display:none; }.case[hidden] { display:block; }.case { break-inside:avoid; }details { display:block; } }
+</style>
+</head>
+<body><main>
+<header>
+<img class="logo" src="images/ShieldLogo.png" alt="Shield" width="895" height="187">
+<nav class="back" aria-label="Documentation" style="display:flex;flex-wrap:wrap;gap:10px 24px">
+<a href="/">← Back to dashboard</a>
+<a href="pdd.html">Program Design Document</a>
+<a href="test-case-document.html">Test Case Document</a>
+</nav>
+<h1>X-BAT Drone Test Cases</h1>
+<p class="intro">The complete test-case inventory from the Drone Flight Software test plan: checks, mission phases, coordinate travel, telemetry, and dashboard behavior.</p>
+<p class="note">Static documentation snapshot. These are test definitions, not live pass/fail results. Expand a case to read its source comments and verification criteria.</p>
+</header>
+<div class="stats" aria-label="Test inventory totals">
+<div class="stat"><strong>104</strong><span>Total test cases</span></div>
+<div class="stat"><strong>42</strong><span>C++ · GoogleTest</span></div>
+<div class="stat"><strong>62</strong><span>Python · pytest / Playwright</span></div>
+</div>
+<p class="legend note"><strong>P0</strong> Core mission or safety gate · <strong>P1</strong> Important functionality · <strong>P2</strong> Lower-impact edge case</p>
+<h2>Test-case inventory</h2>
+<div class="controls" role="search" aria-label="Filter test cases">
+<label>Search<input id="search" type="search" placeholder="Search ID, name, scenario, or user story…"></label>
+<label>Dashboard control<select id="control"><option value="">All controls</option><option value="program">Program overview and validation</option><option value="fuel">Fuel</option><option value="diagnostics">X-BAT diagnostics</option><option value="power">Power</option><option value="navigation">Navigation</option><option value="communications">Communications</option><option value="preparation">Preparation</option><option value="deployment">Deployment</option><option value="flight">Flight</option><option value="full">Full Mission</option><option value="negative-fuel">Negative: Empty fuel</option><option value="negative-diagnostics">Negative: Fail X-BAT diagnostics</option><option value="negative-power">Negative: Power offline</option><option value="negative-navigation">Negative: Navigation lock lost</option><option value="negative-communications">Negative: Communications down</option><option value="negative-preparation">Negative: Fail preparation</option><option value="negative-deployment">Negative: Fail deployment</option><option value="negative-flight">Negative: Invalid flight destination</option><option value="negative-full">Negative: Fail full mission</option><option value="flight-path">Flight path</option><option value="database">Telemetry database</option><option value="cpp">C++ test suite</option><option value="python">Python test suite</option><option value="cpp-failure">C++ suite failure demo</option><option value="python-failure">Python suite failure demo</option></select></label>
+<label>Suite<select id="suite"><option value="">All suites</option><option>C++</option><option>Python</option></select></label>
+<label>Test type<select id="category"><option value="">All types</option><option>Unit</option><option>Integration</option><option>Regression</option><option>End-to-end</option></select></label>
+<label>Priority<select id="priority"><option value="">All priorities</option><option>P0</option><option>P1</option><option>P2</option></select></label>
+</div>
+<p id="result-count" role="status">Showing 104 of 104 test cases</p>
+<noscript><p>All cases are available below. Search and filters require JavaScript.</p></noscript>
+<section id="cases" aria-label="Test cases"><article class="case" id="TC-001" data-suite="C++" data-category="Unit" data-priority="P1" data-controls="flight flight-path cpp">
+  <div class="case-top"><a class="case-id" href="#TC-001">TC-001</a><span class="priority P1">P1</span></div>
+  <h3><code>MoveToward.MovesAlongDiagonal</code></h3>
+  <p class="metadata">C++ · Unit · User story: —</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-flight">Flight</a> · <a href="/#control-flight-path">Flight path</a> · <a href="/#control-cpp">C++ test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P1 Entry: target (3, 4), one meter of travel from origin. Exit: moves one meter along the diagonal, not one meter on each axis.</p><p class="source">Source: <code>tests/tests.cpp:27</code></p></details>
+</article>
+<article class="case" id="TC-002" data-suite="C++" data-category="Unit" data-priority="P1" data-controls="flight flight-path cpp">
+  <div class="case-top"><a class="case-id" href="#TC-002">TC-002</a><span class="priority P1">P1</span></div>
+  <h3><code>MoveToward.HandlesNegativeCoordinates</code></h3>
+  <p class="metadata">C++ · Unit · User story: —</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-flight">Flight</a> · <a href="/#control-flight-path">Flight path</a> · <a href="/#control-cpp">C++ test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P1 Entry: target in the negative quadrant. Exit: moves in the correct direction on both axes.</p><p class="source">Source: <code>tests/tests.cpp:37</code></p></details>
+</article>
+<article class="case" id="TC-003" data-suite="C++" data-category="Unit" data-priority="P0" data-controls="flight flight-path cpp">
+  <div class="case-top"><a class="case-id" href="#TC-003">TC-003</a><span class="priority P0">P0</span></div>
+  <h3><code>MoveToward.ClampsFinalStep</code></h3>
+  <p class="metadata">C++ · Unit · User story: —</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-flight">Flight</a> · <a href="/#control-flight-path">Flight path</a> · <a href="/#control-cpp">C++ test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P0 Entry: target closer than one tick of travel. Exit: arrives exactly at the target without overshoot.</p><p class="source">Source: <code>tests/tests.cpp:47</code></p></details>
+</article>
+<article class="case" id="TC-004" data-suite="C++" data-category="Unit" data-priority="P1" data-controls="flight flight-path cpp">
+  <div class="case-top"><a class="case-id" href="#TC-004">TC-004</a><span class="priority P1">P1</span></div>
+  <h3><code>MoveToward.StaysAtDestination</code></h3>
+  <p class="metadata">C++ · Unit · User story: —</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-flight">Flight</a> · <a href="/#control-flight-path">Flight path</a> · <a href="/#control-cpp">C++ test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P1 Entry: already at destination, including the launch origin. Exit: position stays unchanged without division by zero.</p><p class="source">Source: <code>tests/tests.cpp:56</code></p></details>
+</article>
+<article class="case" id="TC-005" data-suite="C++" data-category="Unit" data-priority="P0" data-controls="flight negative-flight flight-path cpp">
+  <div class="case-top"><a class="case-id" href="#TC-005">TC-005</a><span class="priority P0">P0</span></div>
+  <h3><code>MoveToward.RejectsInvalidInputs</code></h3>
+  <p class="metadata">C++ · Unit · User story: —</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-flight">Flight</a> · <a href="/#control-negative-flight">Negative: Invalid flight destination</a> · <a href="/#control-flight-path">Flight path</a> · <a href="/#control-cpp">C++ test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P0 Entry: invalid distance or destination. Exit: refuses to move; invalid destinations fail validation.</p><p class="source">Source: <code>tests/tests.cpp:64</code></p></details>
+</article>
+<article class="case" id="TC-006" data-suite="C++" data-category="Unit" data-priority="P0" data-controls="flight flight-path cpp">
+  <div class="case-top"><a class="case-id" href="#TC-006">TC-006</a><span class="priority P0">P0</span></div>
+  <h3><code>Position.ArrivalRequiresBothCoordinates</code></h3>
+  <p class="metadata">C++ · Unit · User story: —</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-flight">Flight</a> · <a href="/#control-flight-path">Flight path</a> · <a href="/#control-cpp">C++ test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P0 Entry: one axis matches the target, but the other does not. Exit: arrival requires both coordinates to match.</p><p class="source">Source: <code>tests/tests.cpp:81</code></p></details>
+</article>
+<article class="case" id="TC-007" data-suite="C++" data-category="Unit" data-priority="P1" data-controls="full cpp">
+  <div class="case-top"><a class="case-id" href="#TC-007">TC-007</a><span class="priority P1">P1</span></div>
+  <h3><code>Step.IdleAlwaysMovesToPreparing</code></h3>
+  <p class="metadata">C++ · Unit · User story: —</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-full">Full Mission</a> · <a href="/#control-cpp">C++ test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P1 Entry: current state is Idle Exit: next state is Preparing</p><p class="source">Source: <code>tests/tests.cpp:90</code></p></details>
+</article>
+<article class="case" id="TC-008" data-suite="C++" data-category="Unit" data-priority="P0" data-controls="preparation full cpp">
+  <div class="case-top"><a class="case-id" href="#TC-008">TC-008</a><span class="priority P0">P0</span></div>
+  <h3><code>Step.PreparingMovesToFlyingWhenReady</code></h3>
+  <p class="metadata">C++ · Unit · User story: US-FSM-001</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-preparation">Preparation</a> · <a href="/#control-full">Full Mission</a> · <a href="/#control-cpp">C++ test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P0 - this is the launch go/no-go gate Entry: current state is Preparing, prepReady = true Exit: next state is Flying</p><p class="source">Source: <code>tests/tests.cpp:98</code></p></details>
+</article>
+<article class="case" id="TC-009" data-suite="C++" data-category="Unit" data-priority="P0" data-controls="preparation full negative-preparation negative-full cpp">
+  <div class="case-top"><a class="case-id" href="#TC-009">TC-009</a><span class="priority P0">P0</span></div>
+  <h3><code>Step.PreparingMovesToFailedWhenNotReady</code></h3>
+  <p class="metadata">C++ · Unit · User story: US-FSM-001</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-preparation">Preparation</a> · <a href="/#control-full">Full Mission</a> · <a href="/#control-negative-preparation">Negative: Fail preparation</a> · <a href="/#control-negative-full">Negative: Fail full mission</a> · <a href="/#control-cpp">C++ test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P0 - must never launch when prep failed Entry: current state is Preparing, prepReady = false Exit: next state is Failed</p><p class="source">Source: <code>tests/tests.cpp:106</code></p></details>
+</article>
+<article class="case" id="TC-010" data-suite="C++" data-category="Unit" data-priority="P1" data-controls="flight full flight-path cpp">
+  <div class="case-top"><a class="case-id" href="#TC-010">TC-010</a><span class="priority P1">P1</span></div>
+  <h3><code>Step.FlyingStaysFlyingUntilCoordinatesMatch</code></h3>
+  <p class="metadata">C++ · Unit · User story: —</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-flight">Flight</a> · <a href="/#control-full">Full Mission</a> · <a href="/#control-flight-path">Flight path</a> · <a href="/#control-cpp">C++ test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P1 Entry: current state is Flying, position = (30, 39), destination = (30, 40) Exit: next state stays Flying</p><p class="source">Source: <code>tests/tests.cpp:114</code></p></details>
+</article>
+<article class="case" id="TC-011" data-suite="C++" data-category="Unit" data-priority="P0" data-controls="flight full flight-path cpp">
+  <div class="case-top"><a class="case-id" href="#TC-011">TC-011</a><span class="priority P0">P0</span></div>
+  <h3><code>Step.FlyingReachesDestinationAtTargetCoordinates</code></h3>
+  <p class="metadata">C++ · Unit · User story: —</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-flight">Flight</a> · <a href="/#control-full">Full Mission</a> · <a href="/#control-flight-path">Flight path</a> · <a href="/#control-cpp">C++ test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P0 - this is the mission&#x27;s core success condition Entry: current state is Flying, position = destination = (30, 40) Exit: next state is DestinationReached</p><p class="source">Source: <code>tests/tests.cpp:122</code></p></details>
+</article>
+<article class="case" id="TC-012" data-suite="C++" data-category="Unit" data-priority="P0" data-controls="deployment full cpp">
+  <div class="case-top"><a class="case-id" href="#TC-012">TC-012</a><span class="priority P0">P0</span></div>
+  <h3><code>Step.DestinationReachedMovesToPayloadReleasedWhenDeploymentIsReady</code></h3>
+  <p class="metadata">C++ · Unit · User story: US-FSM-002</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-deployment">Deployment</a> · <a href="/#control-full">Full Mission</a> · <a href="/#control-cpp">C++ test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P0 - the deployment go/no-go gate Entry: current state is DestinationReached, deploymentReady = true Exit: next state is PayloadReleased</p><p class="source">Source: <code>tests/tests.cpp:130</code></p></details>
+</article>
+<article class="case" id="TC-013" data-suite="C++" data-category="Unit" data-priority="P0" data-controls="deployment full negative-deployment cpp">
+  <div class="case-top"><a class="case-id" href="#TC-013">TC-013</a><span class="priority P0">P0</span></div>
+  <h3><code>Step.DestinationReachedMovesToFailedWhenDeploymentIsNotReady</code></h3>
+  <p class="metadata">C++ · Unit · User story: US-FSM-002</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-deployment">Deployment</a> · <a href="/#control-full">Full Mission</a> · <a href="/#control-negative-deployment">Negative: Fail deployment</a> · <a href="/#control-cpp">C++ test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P0 - must never deploy when systems aren&#x27;t actually ready Entry: current state is DestinationReached, deploymentReady = false Exit: next state is Failed</p><p class="source">Source: <code>tests/tests.cpp:138</code></p></details>
+</article>
+<article class="case" id="TC-014" data-suite="C++" data-category="Unit" data-priority="P1" data-controls="full cpp">
+  <div class="case-top"><a class="case-id" href="#TC-014">TC-014</a><span class="priority P1">P1</span></div>
+  <h3><code>Step.PayloadReleasedIsTerminal</code></h3>
+  <p class="metadata">C++ · Unit · User story: —</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-full">Full Mission</a> · <a href="/#control-cpp">C++ test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P1 Entry: current state is PayloadReleased Exit: next state stays PayloadReleased</p><p class="source">Source: <code>tests/tests.cpp:146</code></p></details>
+</article>
+<article class="case" id="TC-015" data-suite="C++" data-category="Unit" data-priority="P1" data-controls="full cpp">
+  <div class="case-top"><a class="case-id" href="#TC-015">TC-015</a><span class="priority P1">P1</span></div>
+  <h3><code>Step.FailedIsTerminal</code></h3>
+  <p class="metadata">C++ · Unit · User story: —</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-full">Full Mission</a> · <a href="/#control-cpp">C++ test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P1 Entry: current state is Failed Exit: next state stays Failed</p><p class="source">Source: <code>tests/tests.cpp:154</code></p></details>
+</article>
+<article class="case" id="TC-016" data-suite="C++" data-category="Unit" data-priority="P1" data-controls="fuel cpp">
+  <div class="case-top"><a class="case-id" href="#TC-016">TC-016</a><span class="priority P1">P1</span></div>
+  <h3><code>HasFuel.TrueWhenTankHasFuel</code></h3>
+  <p class="metadata">C++ · Unit · User story: —</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-fuel">Fuel</a> · <a href="/#control-cpp">C++ test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P1 - the happy-path twin of the P0 empty-tank test below Entry: fuelLevel = 100.0 Exit: returns true</p><p class="source">Source: <code>tests/tests.cpp:162</code></p></details>
+</article>
+<article class="case" id="TC-017" data-suite="C++" data-category="Unit" data-priority="P0" data-controls="fuel negative-fuel cpp">
+  <div class="case-top"><a class="case-id" href="#TC-017">TC-017</a><span class="priority P0">P0</span></div>
+  <h3><code>HasFuel.FalseWhenTankIsEmpty</code></h3>
+  <p class="metadata">C++ · Unit · User story: —</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-fuel">Fuel</a> · <a href="/#control-negative-fuel">Negative: Empty fuel</a> · <a href="/#control-cpp">C++ test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P0 - must never report fuel when there is none Entry: fuelLevel = 0.0 Exit: returns false</p><p class="source">Source: <code>tests/tests.cpp:170</code></p></details>
+</article>
+<article class="case" id="TC-018" data-suite="C++" data-category="Unit" data-priority="P2" data-controls="fuel cpp">
+  <div class="case-top"><a class="case-id" href="#TC-018">TC-018</a><span class="priority P2">P2</span></div>
+  <h3><code>HasFuel.FalseWhenTankIsNegative</code></h3>
+  <p class="metadata">C++ · Unit · User story: —</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-fuel">Fuel</a> · <a href="/#control-cpp">C++ test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P2 - edge case, not a realistic flight scenario Entry: fuelLevel = -5.0 Exit: returns false</p><p class="source">Source: <code>tests/tests.cpp:178</code></p></details>
+</article>
+<article class="case" id="TC-019" data-suite="C++" data-category="Unit" data-priority="P1" data-controls="communications cpp">
+  <div class="case-top"><a class="case-id" href="#TC-019">TC-019</a><span class="priority P1">P1</span></div>
+  <h3><code>CheckCommunicationsLink.ReturnsTrueWhenLinkIsUp</code></h3>
+  <p class="metadata">C++ · Unit · User story: —</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-communications">Communications</a> · <a href="/#control-cpp">C++ test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P1 Entry: mock isLinked() set to return true, expected to be called exactly once Exit: checkCommunicationsLink returns true, and isLinked() was called exactly once</p><p class="source">Source: <code>tests/tests.cpp:198</code></p></details>
+</article>
+<article class="case" id="TC-020" data-suite="C++" data-category="Unit" data-priority="P1" data-controls="communications negative-communications cpp">
+  <div class="case-top"><a class="case-id" href="#TC-020">TC-020</a><span class="priority P1">P1</span></div>
+  <h3><code>CheckCommunicationsLink.ReturnsFalseWhenLinkIsDown</code></h3>
+  <p class="metadata">C++ · Unit · User story: —</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-communications">Communications</a> · <a href="/#control-negative-communications">Negative: Communications down</a> · <a href="/#control-cpp">C++ test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P1 Entry: mock isLinked() set to return false, expected to be called exactly once Exit: checkCommunicationsLink returns false, and isLinked() was called exactly once</p><p class="source">Source: <code>tests/tests.cpp:209</code></p></details>
+</article>
+<article class="case" id="TC-021" data-suite="C++" data-category="Unit" data-priority="P1" data-controls="power cpp">
+  <div class="case-top"><a class="case-id" href="#TC-021">TC-021</a><span class="priority P1">P1</span></div>
+  <h3><code>CheckPower.ReturnsTrueWhenPowerIsOnline</code></h3>
+  <p class="metadata">C++ · Unit · User story: —</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-power">Power</a> · <a href="/#control-cpp">C++ test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P1 Entry: mock isOnline() set to return true, expected to be called exactly once Exit: checkPower returns true, and isOnline() was called exactly once</p><p class="source">Source: <code>tests/tests.cpp:232</code></p></details>
+</article>
+<article class="case" id="TC-022" data-suite="C++" data-category="Unit" data-priority="P1" data-controls="power negative-power cpp">
+  <div class="case-top"><a class="case-id" href="#TC-022">TC-022</a><span class="priority P1">P1</span></div>
+  <h3><code>CheckPower.ReturnsFalseWhenPowerIsOffline</code></h3>
+  <p class="metadata">C++ · Unit · User story: —</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-power">Power</a> · <a href="/#control-negative-power">Negative: Power offline</a> · <a href="/#control-cpp">C++ test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P1 Entry: mock isOnline() set to return false, expected to be called exactly once Exit: checkPower returns false, and isOnline() was called exactly once</p><p class="source">Source: <code>tests/tests.cpp:243</code></p></details>
+</article>
+<article class="case" id="TC-023" data-suite="C++" data-category="Unit" data-priority="P1" data-controls="navigation cpp">
+  <div class="case-top"><a class="case-id" href="#TC-023">TC-023</a><span class="priority P1">P1</span></div>
+  <h3><code>CheckNavigation.ReturnsTrueWhenLockIsAcquired</code></h3>
+  <p class="metadata">C++ · Unit · User story: —</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-navigation">Navigation</a> · <a href="/#control-cpp">C++ test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P1 Entry: mock isLocked() set to return true, expected to be called exactly once Exit: checkNavigation returns true, and isLocked() was called exactly once</p><p class="source">Source: <code>tests/tests.cpp:266</code></p></details>
+</article>
+<article class="case" id="TC-024" data-suite="C++" data-category="Unit" data-priority="P1" data-controls="navigation negative-navigation cpp">
+  <div class="case-top"><a class="case-id" href="#TC-024">TC-024</a><span class="priority P1">P1</span></div>
+  <h3><code>CheckNavigation.ReturnsFalseWhenLockIsLost</code></h3>
+  <p class="metadata">C++ · Unit · User story: —</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-navigation">Navigation</a> · <a href="/#control-negative-navigation">Negative: Navigation lock lost</a> · <a href="/#control-cpp">C++ test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P1 Entry: mock isLocked() set to return false, expected to be called exactly once Exit: checkNavigation returns false, and isLocked() was called exactly once</p><p class="source">Source: <code>tests/tests.cpp:277</code></p></details>
+</article>
+<article class="case" id="TC-025" data-suite="C++" data-category="Unit" data-priority="P0" data-controls="program preparation cpp">
+  <div class="case-top"><a class="case-id" href="#TC-025">TC-025</a><span class="priority P0">P0</span></div>
+  <h3><code>LoadConfig.ReturnsSafeDefaultsWhenFileIsMissing</code></h3>
+  <p class="metadata">C++ · Unit · User story: US-CFG-001</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-program">Program overview and validation</a> · <a href="/#control-preparation">Preparation</a> · <a href="/#control-cpp">C++ test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P0 - must fail safe, not fail unsafe, when config can&#x27;t be read Entry: filename points to a file that does not exist Exit: every field in the returned config is the fail-safe defaults (zero fuel, invalid destination, false status flags)</p><p class="source">Source: <code>tests/tests.cpp:288</code></p></details>
+</article>
+<article class="case" id="TC-026" data-suite="C++" data-category="Integration" data-priority="P0" data-controls="preparation full cpp">
+  <div class="case-top"><a class="case-id" href="#TC-026">TC-026</a><span class="priority P0">P0</span></div>
+  <h3><code>PrepareForFlightIntegration.ReturnsTrueWhenEveryRealCheckPasses</code></h3>
+  <p class="metadata">C++ · Integration · User story: US-FSM-001</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-preparation">Preparation</a> · <a href="/#control-full">Full Mission</a> · <a href="/#control-cpp">C++ test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P0 - proves the real safety-check wiring works at all Entry: a real MissionConfig with every check set to true Exit: prepareForFlight returns true</p><p class="source">Source: <code>tests/tests.cpp:309</code></p></details>
+</article>
+<article class="case" id="TC-027" data-suite="C++" data-category="Integration" data-priority="P0" data-controls="fuel preparation full negative-fuel cpp">
+  <div class="case-top"><a class="case-id" href="#TC-027">TC-027</a><span class="priority P0">P0</span></div>
+  <h3><code>PrepareForFlightIntegration.ReturnsFalseWhenFuelIsEmpty</code></h3>
+  <p class="metadata">C++ · Integration · User story: US-FSM-001</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-fuel">Fuel</a> · <a href="/#control-preparation">Preparation</a> · <a href="/#control-full">Full Mission</a> · <a href="/#control-negative-fuel">Negative: Empty fuel</a> · <a href="/#control-cpp">C++ test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P0 - proves a real empty tank actually blocks the mission Entry: a real MissionConfig with fuelLevel = 0.0, every other check true Exit: prepareForFlight returns false</p><p class="source">Source: <code>tests/tests.cpp:319</code></p></details>
+</article>
+<article class="case" id="TC-028" data-suite="C++" data-category="Integration" data-priority="P0" data-controls="diagnostics preparation full negative-diagnostics negative-preparation cpp">
+  <div class="case-top"><a class="case-id" href="#TC-028">TC-028</a><span class="priority P0">P0</span></div>
+  <h3><code>PrepareForFlightIntegration.ReturnsFalseWhenDiagnosticsFail</code></h3>
+  <p class="metadata">C++ · Integration · User story: US-FSM-001</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-diagnostics">X-BAT diagnostics</a> · <a href="/#control-preparation">Preparation</a> · <a href="/#control-full">Full Mission</a> · <a href="/#control-negative-diagnostics">Negative: Fail X-BAT diagnostics</a> · <a href="/#control-negative-preparation">Negative: Fail preparation</a> · <a href="/#control-cpp">C++ test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P0 - proves a real diagnostics failure actually blocks the mission Entry: a real MissionConfig with diagnosticsOk = false, every other check true Exit: prepareForFlight returns false</p><p class="source">Source: <code>tests/tests.cpp:329</code></p></details>
+</article>
+<article class="case" id="TC-029" data-suite="C++" data-category="Integration" data-priority="P0" data-controls="power preparation full negative-power cpp">
+  <div class="case-top"><a class="case-id" href="#TC-029">TC-029</a><span class="priority P0">P0</span></div>
+  <h3><code>PrepareForFlightIntegration.ReturnsFalseWhenPowerIsOffline</code></h3>
+  <p class="metadata">C++ · Integration · User story: US-FSM-001</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-power">Power</a> · <a href="/#control-preparation">Preparation</a> · <a href="/#control-full">Full Mission</a> · <a href="/#control-negative-power">Negative: Power offline</a> · <a href="/#control-cpp">C++ test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P0 - proves a real power failure actually blocks the mission Entry: a real MissionConfig with powerOk = false, every other check true Exit: prepareForFlight returns false</p><p class="source">Source: <code>tests/tests.cpp:339</code></p></details>
+</article>
+<article class="case" id="TC-030" data-suite="C++" data-category="Integration" data-priority="P0" data-controls="navigation preparation full negative-navigation cpp">
+  <div class="case-top"><a class="case-id" href="#TC-030">TC-030</a><span class="priority P0">P0</span></div>
+  <h3><code>PrepareForFlightIntegration.ReturnsFalseWhenNavigationIsNotLocked</code></h3>
+  <p class="metadata">C++ · Integration · User story: US-FSM-001</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-navigation">Navigation</a> · <a href="/#control-preparation">Preparation</a> · <a href="/#control-full">Full Mission</a> · <a href="/#control-negative-navigation">Negative: Navigation lock lost</a> · <a href="/#control-cpp">C++ test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P0 - proves a real navigation failure actually blocks the mission Entry: a real MissionConfig with navigationOk = false, every other check true Exit: prepareForFlight returns false</p><p class="source">Source: <code>tests/tests.cpp:349</code></p></details>
+</article>
+<article class="case" id="TC-031" data-suite="C++" data-category="Integration" data-priority="P0" data-controls="communications preparation full negative-communications negative-full cpp">
+  <div class="case-top"><a class="case-id" href="#TC-031">TC-031</a><span class="priority P0">P0</span></div>
+  <h3><code>PrepareForFlightIntegration.ReturnsFalseWhenCommunicationsAreDown</code></h3>
+  <p class="metadata">C++ · Integration · User story: US-FSM-001</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-communications">Communications</a> · <a href="/#control-preparation">Preparation</a> · <a href="/#control-full">Full Mission</a> · <a href="/#control-negative-communications">Negative: Communications down</a> · <a href="/#control-negative-full">Negative: Fail full mission</a> · <a href="/#control-cpp">C++ test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P0 - proves a real communications failure actually blocks the mission Entry: a real MissionConfig with communicationsOk = false, every other check true Exit: prepareForFlight returns false</p><p class="source">Source: <code>tests/tests.cpp:359</code></p></details>
+</article>
+<article class="case" id="TC-032" data-suite="C++" data-category="Integration" data-priority="P0" data-controls="deployment full cpp">
+  <div class="case-top"><a class="case-id" href="#TC-032">TC-032</a><span class="priority P0">P0</span></div>
+  <h3><code>ReadyToDeployIntegration.ReturnsTrueWhenEveryRealCheckPasses</code></h3>
+  <p class="metadata">C++ · Integration · User story: US-FSM-002</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-deployment">Deployment</a> · <a href="/#control-full">Full Mission</a> · <a href="/#control-cpp">C++ test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P0 - proves the real deployment-check wiring works at all Entry: a real MissionConfig with every check set to true Exit: readyToDeploy returns true</p><p class="source">Source: <code>tests/tests.cpp:369</code></p></details>
+</article>
+<article class="case" id="TC-033" data-suite="C++" data-category="Integration" data-priority="P0" data-controls="power deployment full negative-power negative-deployment cpp">
+  <div class="case-top"><a class="case-id" href="#TC-033">TC-033</a><span class="priority P0">P0</span></div>
+  <h3><code>ReadyToDeployIntegration.ReturnsFalseWhenPowerIsOffline</code></h3>
+  <p class="metadata">C++ · Integration · User story: US-FSM-002</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-power">Power</a> · <a href="/#control-deployment">Deployment</a> · <a href="/#control-full">Full Mission</a> · <a href="/#control-negative-power">Negative: Power offline</a> · <a href="/#control-negative-deployment">Negative: Fail deployment</a> · <a href="/#control-cpp">C++ test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P0 - proves a real power failure actually blocks deployment Entry: a real MissionConfig with powerOk = false, every other check true Exit: readyToDeploy returns false</p><p class="source">Source: <code>tests/tests.cpp:379</code></p></details>
+</article>
+<article class="case" id="TC-034" data-suite="C++" data-category="Integration" data-priority="P0" data-controls="navigation deployment full negative-navigation cpp">
+  <div class="case-top"><a class="case-id" href="#TC-034">TC-034</a><span class="priority P0">P0</span></div>
+  <h3><code>ReadyToDeployIntegration.ReturnsFalseWhenNavigationIsNotLocked</code></h3>
+  <p class="metadata">C++ · Integration · User story: US-FSM-002</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-navigation">Navigation</a> · <a href="/#control-deployment">Deployment</a> · <a href="/#control-full">Full Mission</a> · <a href="/#control-negative-navigation">Negative: Navigation lock lost</a> · <a href="/#control-cpp">C++ test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P0 - proves a real navigation failure actually blocks deployment Entry: a real MissionConfig with navigationOk = false, every other check true Exit: readyToDeploy returns false</p><p class="source">Source: <code>tests/tests.cpp:389</code></p></details>
+</article>
+<article class="case" id="TC-035" data-suite="C++" data-category="Integration" data-priority="P0" data-controls="communications deployment full negative-communications cpp">
+  <div class="case-top"><a class="case-id" href="#TC-035">TC-035</a><span class="priority P0">P0</span></div>
+  <h3><code>ReadyToDeployIntegration.ReturnsFalseWhenCommunicationsAreDown</code></h3>
+  <p class="metadata">C++ · Integration · User story: US-FSM-002</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-communications">Communications</a> · <a href="/#control-deployment">Deployment</a> · <a href="/#control-full">Full Mission</a> · <a href="/#control-negative-communications">Negative: Communications down</a> · <a href="/#control-cpp">C++ test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P0 - proves a real communications failure actually blocks deployment Entry: a real MissionConfig with communicationsOk = false, every other check true Exit: readyToDeploy returns false</p><p class="source">Source: <code>tests/tests.cpp:399</code></p></details>
+</article>
+<article class="case" id="TC-036" data-suite="C++" data-category="Integration" data-priority="P1" data-controls="full database cpp">
+  <div class="case-top"><a class="case-id" href="#TC-036">TC-036</a><span class="priority P1">P1</span></div>
+  <h3><code>TelemetryLogIntegration.WritesStateToRealDatabase</code></h3>
+  <p class="metadata">C++ · Integration · User story: US-TEL-001</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-full">Full Mission</a> · <a href="/#control-database">Telemetry database</a> · <a href="/#control-cpp">C++ test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P1 - telemetry failing doesn&#x27;t make the mission unsafe today, but it would blind us to what happened, which matters for diagnosis Entry: a fresh temporary database file, one real logState(Flying, 42.0) call Exit: querying the file directly (not through TelemetryLog) returns exactly one row matching state=&quot;Flying&quot;, position=(42.0, -7.5), deployed=&quot;false&quot;</p><p class="source">Source: <code>tests/tests.cpp:409</code></p></details>
+</article>
+<article class="case" id="TC-037" data-suite="C++" data-category="Integration" data-priority="P1" data-controls="full database cpp">
+  <div class="case-top"><a class="case-id" href="#TC-037">TC-037</a><span class="priority P1">P1</span></div>
+  <h3><code>TelemetryLogIntegration.HandlesUnopenableDatabaseWithoutCrashing</code></h3>
+  <p class="metadata">C++ · Integration · User story: US-TEL-001</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-full">Full Mission</a> · <a href="/#control-database">Telemetry database</a> · <a href="/#control-cpp">C++ test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P1 - regression test for a real silent-failure bug: TelemetryLog used to ignore sqlite3_open&#x27;s and sqlite3_step&#x27;s return codes entirely, so a database that couldn&#x27;t be opened failed with zero indication anything had gone wrong Entry: a dbPath pointing at a directory that does not exist Exit: both construction and logState() complete without crashing - the program degrades gracefully (and now prints why) instead of silently losing telemetry</p><p class="source">Source: <code>tests/tests.cpp:446</code></p></details>
+</article>
+<article class="case" id="TC-038" data-suite="C++" data-category="Regression" data-priority="P1" data-controls="program preparation full cpp">
+  <div class="case-top"><a class="case-id" href="#TC-038">TC-038</a><span class="priority P1">P1</span></div>
+  <h3><code>LoadConfigRegression.MatchesCommittedMissionConfig</code></h3>
+  <p class="metadata">C++ · Regression · User story: —</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-program">Program overview and validation</a> · <a href="/#control-preparation">Preparation</a> · <a href="/#control-full">Full Mission</a> · <a href="/#control-cpp">C++ test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P1 - guards against silent drift in the parser or the committed file; not an active safety hazard by itself Entry: the real, committed mission.cfg Exit: parsed values exactly match fuelLevel=100.0, destination=(30.0, 40.0), diagnosticsOk/powerOk/navigationOk/communicationsOk all true</p><p class="source">Source: <code>tests/tests.cpp:467</code></p></details>
+</article>
+<article class="case" id="TC-039" data-suite="C++" data-category="Regression" data-priority="P0" data-controls="program preparation full cpp">
+  <div class="case-top"><a class="case-id" href="#TC-039">TC-039</a><span class="priority P0">P0</span></div>
+  <h3><code>LoadConfigRegression.FallsBackToDefaultOnMalformedNumber</code></h3>
+  <p class="metadata">C++ · Regression · User story: US-CFG-001</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-program">Program overview and validation</a> · <a href="/#control-preparation">Preparation</a> · <a href="/#control-full">Full Mission</a> · <a href="/#control-cpp">C++ test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P0 - this is the regression test for a real crash bug: loadConfig used to call the throwing std::stod with no handling, so a malformed number in mission.cfg would crash the whole program Entry: a scratch config file where fuelLevel&#x27;s value is not a valid number, every other field valid Exit: fuelLevel stays at its fail-safe default (0.0); every other field still parses correctly (the malformed line doesn&#x27;t take down the rest)</p><p class="source">Source: <code>tests/tests.cpp:485</code></p></details>
+</article>
+<article class="case" id="TC-040" data-suite="C++" data-category="Regression" data-priority="P0" data-controls="program preparation full cpp">
+  <div class="case-top"><a class="case-id" href="#TC-040">TC-040</a><span class="priority P0">P0</span></div>
+  <h3><code>LoadConfigRegression.ContinuesParsingAfterOverlongLine</code></h3>
+  <p class="metadata">C++ · Regression · User story: US-CFG-001</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-program">Program overview and validation</a> · <a href="/#control-preparation">Preparation</a> · <a href="/#control-full">Full Mission</a> · <a href="/#control-cpp">C++ test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P0 - this is the regression test for a real data-loss bug: an overlong line used to set failbit and silently stop parsing every line after it, with no error printed Entry: a scratch config file whose first line is over 128 characters, followed by every other field with a valid value Exit: the overlong field stays at its fail-safe default, but every field after it still parses correctly (parsing continues past the bad line)</p><p class="source">Source: <code>tests/tests.cpp:518</code></p></details>
+</article>
+<article class="case" id="TC-041" data-suite="C++" data-category="End-to-end" data-priority="P0" data-controls="full database cpp">
+  <div class="case-top"><a class="case-id" href="#TC-041">TC-041</a><span class="priority P0">P0</span></div>
+  <h3><code>DroneEndToEnd.ProducesSuccessfulTelemetryRun</code></h3>
+  <p class="metadata">C++ · End-to-end · User story: —</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-full">Full Mission</a> · <a href="/#control-database">Telemetry database</a> · <a href="/#control-cpp">C++ test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P0 - the single strongest build-acceptance check available; exercises the real binary, real config file, and real database together Entry: the real, committed mission.cfg (every check true), a fresh telemetry.db Exit: the Drone process exits 0, and telemetry.db&#x27;s last row is state=&quot;PayloadReleased&quot;, deployed=&quot;true&quot;</p><p class="source">Source: <code>tests/tests.cpp:557</code></p></details>
+</article>
+<article class="case" id="TC-042" data-suite="C++" data-category="End-to-end" data-priority="P0" data-controls="full negative-full database cpp">
+  <div class="case-top"><a class="case-id" href="#TC-042">TC-042</a><span class="priority P0">P0</span></div>
+  <h3><code>DroneEndToEnd.AbortsAndLogsFailedWhenPrepCheckFails</code></h3>
+  <p class="metadata">C++ · End-to-end · User story: —</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-full">Full Mission</a> · <a href="/#control-negative-full">Negative: Fail full mission</a> · <a href="/#control-database">Telemetry database</a> · <a href="/#control-cpp">C++ test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P0 - the mirror image of the test above; proves the real system correctly aborts instead of just correctly succeeding Entry: an isolated scratch mission.cfg with powerOk=false, a fresh scratch telemetry.db (the real project-root files are never touched) Exit: the Drone process exits 1, and telemetry.db&#x27;s last row is state=&quot;Failed&quot;, deployed=&quot;false&quot;</p><p class="source">Source: <code>tests/tests.cpp:586</code></p></details>
+</article>
+<article class="case" id="TC-043" data-suite="Python" data-category="Integration" data-priority="P1" data-controls="program python">
+  <div class="case-top"><a class="case-id" href="#TC-043">TC-043</a><span class="priority P1">P1</span></div>
+  <h3><code>test_index_returns_dashboard_page</code></h3>
+  <p class="metadata">Python · Integration · User story: —</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-program">Program overview and validation</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P1 - confirms the page itself actually loads.</p><p>Entry: a fresh GET to /.</p><p>Exit: status 200, and the page title text is present in the body.</p><p class="source">Source: <code>python_tests/test_dashboard_routes.py:29</code></p></details>
+</article>
+<article class="case" id="TC-044" data-suite="Python" data-category="Integration" data-priority="P0" data-controls="fuel python">
+  <div class="case-top"><a class="case-id" href="#TC-044">TC-044</a><span class="priority P0">P0</span></div>
+  <h3><code>test_run_program_each_module_succeeds[fuel]</code></h3>
+  <p class="metadata">Python · Integration · User story: US-DSH-001</p>
+  <p class="scenario">Scenario: fuel.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-fuel">Fuel</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P0 - proves every module the dashboard can run actually works, not just the one or two that happened to get tested first. All 8 buttons in the UI are backed by this same route - without this, a typo in any one of main.cpp&#x27;s module-dispatch branches would ship silently.</p><p>Entry: POST /run/program/&lt;module&gt; for each of the 8 valid modules, against the real, committed mission.cfg (every check passes there).</p><p>Exit: status 200, ok is true, and the real output contains that module&#x27;s own expected pass message.</p><p class="source">Source: <code>python_tests/test_dashboard_routes.py:44</code></p></details>
+</article>
+<article class="case" id="TC-045" data-suite="Python" data-category="Integration" data-priority="P0" data-controls="diagnostics python">
+  <div class="case-top"><a class="case-id" href="#TC-045">TC-045</a><span class="priority P0">P0</span></div>
+  <h3><code>test_run_program_each_module_succeeds[diagnostics]</code></h3>
+  <p class="metadata">Python · Integration · User story: US-DSH-001</p>
+  <p class="scenario">Scenario: diagnostics.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-diagnostics">X-BAT diagnostics</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P0 - proves every module the dashboard can run actually works, not just the one or two that happened to get tested first. All 8 buttons in the UI are backed by this same route - without this, a typo in any one of main.cpp&#x27;s module-dispatch branches would ship silently.</p><p>Entry: POST /run/program/&lt;module&gt; for each of the 8 valid modules, against the real, committed mission.cfg (every check passes there).</p><p>Exit: status 200, ok is true, and the real output contains that module&#x27;s own expected pass message.</p><p class="source">Source: <code>python_tests/test_dashboard_routes.py:44</code></p></details>
+</article>
+<article class="case" id="TC-046" data-suite="Python" data-category="Integration" data-priority="P0" data-controls="power python">
+  <div class="case-top"><a class="case-id" href="#TC-046">TC-046</a><span class="priority P0">P0</span></div>
+  <h3><code>test_run_program_each_module_succeeds[power]</code></h3>
+  <p class="metadata">Python · Integration · User story: US-DSH-001</p>
+  <p class="scenario">Scenario: power.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-power">Power</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P0 - proves every module the dashboard can run actually works, not just the one or two that happened to get tested first. All 8 buttons in the UI are backed by this same route - without this, a typo in any one of main.cpp&#x27;s module-dispatch branches would ship silently.</p><p>Entry: POST /run/program/&lt;module&gt; for each of the 8 valid modules, against the real, committed mission.cfg (every check passes there).</p><p>Exit: status 200, ok is true, and the real output contains that module&#x27;s own expected pass message.</p><p class="source">Source: <code>python_tests/test_dashboard_routes.py:44</code></p></details>
+</article>
+<article class="case" id="TC-047" data-suite="Python" data-category="Integration" data-priority="P0" data-controls="navigation python">
+  <div class="case-top"><a class="case-id" href="#TC-047">TC-047</a><span class="priority P0">P0</span></div>
+  <h3><code>test_run_program_each_module_succeeds[navigation]</code></h3>
+  <p class="metadata">Python · Integration · User story: US-DSH-001</p>
+  <p class="scenario">Scenario: navigation.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-navigation">Navigation</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P0 - proves every module the dashboard can run actually works, not just the one or two that happened to get tested first. All 8 buttons in the UI are backed by this same route - without this, a typo in any one of main.cpp&#x27;s module-dispatch branches would ship silently.</p><p>Entry: POST /run/program/&lt;module&gt; for each of the 8 valid modules, against the real, committed mission.cfg (every check passes there).</p><p>Exit: status 200, ok is true, and the real output contains that module&#x27;s own expected pass message.</p><p class="source">Source: <code>python_tests/test_dashboard_routes.py:44</code></p></details>
+</article>
+<article class="case" id="TC-048" data-suite="Python" data-category="Integration" data-priority="P0" data-controls="communications python">
+  <div class="case-top"><a class="case-id" href="#TC-048">TC-048</a><span class="priority P0">P0</span></div>
+  <h3><code>test_run_program_each_module_succeeds[communications]</code></h3>
+  <p class="metadata">Python · Integration · User story: US-DSH-001</p>
+  <p class="scenario">Scenario: communications.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-communications">Communications</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P0 - proves every module the dashboard can run actually works, not just the one or two that happened to get tested first. All 8 buttons in the UI are backed by this same route - without this, a typo in any one of main.cpp&#x27;s module-dispatch branches would ship silently.</p><p>Entry: POST /run/program/&lt;module&gt; for each of the 8 valid modules, against the real, committed mission.cfg (every check passes there).</p><p>Exit: status 200, ok is true, and the real output contains that module&#x27;s own expected pass message.</p><p class="source">Source: <code>python_tests/test_dashboard_routes.py:44</code></p></details>
+</article>
+<article class="case" id="TC-049" data-suite="Python" data-category="Integration" data-priority="P0" data-controls="preparation python">
+  <div class="case-top"><a class="case-id" href="#TC-049">TC-049</a><span class="priority P0">P0</span></div>
+  <h3><code>test_run_program_each_module_succeeds[preparation]</code></h3>
+  <p class="metadata">Python · Integration · User story: US-DSH-001</p>
+  <p class="scenario">Scenario: preparation.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-preparation">Preparation</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P0 - proves every module the dashboard can run actually works, not just the one or two that happened to get tested first. All 8 buttons in the UI are backed by this same route - without this, a typo in any one of main.cpp&#x27;s module-dispatch branches would ship silently.</p><p>Entry: POST /run/program/&lt;module&gt; for each of the 8 valid modules, against the real, committed mission.cfg (every check passes there).</p><p>Exit: status 200, ok is true, and the real output contains that module&#x27;s own expected pass message.</p><p class="source">Source: <code>python_tests/test_dashboard_routes.py:44</code></p></details>
+</article>
+<article class="case" id="TC-050" data-suite="Python" data-category="Integration" data-priority="P0" data-controls="deployment python">
+  <div class="case-top"><a class="case-id" href="#TC-050">TC-050</a><span class="priority P0">P0</span></div>
+  <h3><code>test_run_program_each_module_succeeds[deployment]</code></h3>
+  <p class="metadata">Python · Integration · User story: US-DSH-001</p>
+  <p class="scenario">Scenario: deployment.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-deployment">Deployment</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P0 - proves every module the dashboard can run actually works, not just the one or two that happened to get tested first. All 8 buttons in the UI are backed by this same route - without this, a typo in any one of main.cpp&#x27;s module-dispatch branches would ship silently.</p><p>Entry: POST /run/program/&lt;module&gt; for each of the 8 valid modules, against the real, committed mission.cfg (every check passes there).</p><p>Exit: status 200, ok is true, and the real output contains that module&#x27;s own expected pass message.</p><p class="source">Source: <code>python_tests/test_dashboard_routes.py:44</code></p></details>
+</article>
+<article class="case" id="TC-051" data-suite="Python" data-category="Integration" data-priority="P0" data-controls="flight python">
+  <div class="case-top"><a class="case-id" href="#TC-051">TC-051</a><span class="priority P0">P0</span></div>
+  <h3><code>test_run_program_each_module_succeeds[flight]</code></h3>
+  <p class="metadata">Python · Integration · User story: US-DSH-001</p>
+  <p class="scenario">Scenario: flight.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-flight">Flight</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P0 - proves every module the dashboard can run actually works, not just the one or two that happened to get tested first. All 8 buttons in the UI are backed by this same route - without this, a typo in any one of main.cpp&#x27;s module-dispatch branches would ship silently.</p><p>Entry: POST /run/program/&lt;module&gt; for each of the 8 valid modules, against the real, committed mission.cfg (every check passes there).</p><p>Exit: status 200, ok is true, and the real output contains that module&#x27;s own expected pass message.</p><p class="source">Source: <code>python_tests/test_dashboard_routes.py:44</code></p></details>
+</article>
+<article class="case" id="TC-052" data-suite="Python" data-category="Integration" data-priority="P0" data-controls="program python">
+  <div class="case-top"><a class="case-id" href="#TC-052">TC-052</a><span class="priority P0">P0</span></div>
+  <h3><code>test_run_program_unknown_module_is_rejected</code></h3>
+  <p class="metadata">Python · Integration · User story: US-DSH-001</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-program">Program overview and validation</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P0 - this is what stops an arbitrary string from reaching the real subprocess call unchecked.</p><p>Entry: POST /run/program/&lt;module&gt; with a module name that isn&#x27;t in the allowed set.</p><p>Exit: status 400, ok is false, and no build or run is attempted.</p><p class="source">Source: <code>python_tests/test_dashboard_routes.py:66</code></p></details>
+</article>
+<article class="case" id="TC-053" data-suite="Python" data-category="Integration" data-priority="P0" data-controls="full python">
+  <div class="case-top"><a class="case-id" href="#TC-053">TC-053</a><span class="priority P0">P0</span></div>
+  <h3><code>test_run_program_full_mission_succeeds</code></h3>
+  <p class="metadata">Python · Integration · User story: US-DSH-001</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-full">Full Mission</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P0 - proves the dashboard&#x27;s &quot;Full Mission&quot; button actually drives the real end-to-end mission, not a stand-in.</p><p>Entry: POST /run/program/full, against the real, committed mission.cfg.</p><p>Exit: status 200, ok is true, and the output shows the mission actually reached payload release.</p><p class="source">Source: <code>python_tests/test_dashboard_routes.py:83</code></p></details>
+</article>
+<article class="case" id="TC-054" data-suite="Python" data-category="Integration" data-priority="P1" data-controls="database python">
+  <div class="case-top"><a class="case-id" href="#TC-054">TC-054</a><span class="priority P1">P1</span></div>
+  <h3><code>test_db_telemetry_reports_no_rows_when_missing</code></h3>
+  <p class="metadata">Python · Integration · User story: —</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-database">Telemetry database</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P1 - the database panel must degrade gracefully before any mission has ever been run, not error out.</p><p>Entry: telemetry.db deleted before the request.</p><p>Exit: status 200, ok is true, rows is empty, and a helpful message is included instead of a raw error.</p><p class="source">Source: <code>python_tests/test_dashboard_routes.py:101</code></p></details>
+</article>
+<article class="case" id="TC-055" data-suite="Python" data-category="Integration" data-priority="P0" data-controls="full database python">
+  <div class="case-top"><a class="case-id" href="#TC-055">TC-055</a><span class="priority P0">P0</span></div>
+  <h3><code>test_db_telemetry_reflects_a_real_mission_run</code></h3>
+  <p class="metadata">Python · Integration · User story: US-TEL-001</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-full">Full Mission</a> · <a href="/#control-database">Telemetry database</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P0 - proves the database panel reads the real file the program really wrote, not a fixture or a stand-in.</p><p>Entry: run the full mission through the dashboard first, then query the database route.</p><p>Exit: status 200, at least one row is returned, and the last row shows the mission&#x27;s real final state.</p><p class="source">Source: <code>python_tests/test_dashboard_routes.py:122</code></p></details>
+</article>
+<article class="case" id="TC-056" data-suite="Python" data-category="End-to-end" data-priority="P0" data-controls="full database python">
+  <div class="case-top"><a class="case-id" href="#TC-056">TC-056</a><span class="priority P0">P0</span></div>
+  <h3><code>test_produces_successful_telemetry_run</code></h3>
+  <p class="metadata">Python · End-to-end · User story: —</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-full">Full Mission</a> · <a href="/#control-database">Telemetry database</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P0 - the single strongest build-acceptance check available; exercises the real binary, real config file, and real database together.</p><p>Entry: the real, committed mission.cfg (every check true), a fresh telemetry.db.</p><p>Exit: the Drone process exits 0, and telemetry.db&#x27;s last row is state=&quot;PayloadReleased&quot;, deployed=&quot;true&quot;.</p><p class="source">Source: <code>python_tests/test_drone_end_to_end.py:25</code></p></details>
+</article>
+<article class="case" id="TC-057" data-suite="Python" data-category="End-to-end" data-priority="P0" data-controls="full negative-full database python">
+  <div class="case-top"><a class="case-id" href="#TC-057">TC-057</a><span class="priority P0">P0</span></div>
+  <h3><code>test_aborts_and_logs_failed_when_prep_check_fails</code></h3>
+  <p class="metadata">Python · End-to-end · User story: —</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-full">Full Mission</a> · <a href="/#control-negative-full">Negative: Fail full mission</a> · <a href="/#control-database">Telemetry database</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P0 - the mirror image of the test above; proves the real system correctly aborts instead of just correctly succeeding.</p><p>Entry: an isolated scratch mission.cfg with powerOk=false, a fresh scratch telemetry.db (the real project-root files are never touched).</p><p>Exit: the Drone process exits 1, and telemetry.db&#x27;s last row is state=&quot;Failed&quot;, deployed=&quot;false&quot;.</p><p class="source">Source: <code>python_tests/test_drone_end_to_end.py:54</code></p></details>
+</article>
+<article class="case" id="TC-058" data-suite="Python" data-category="End-to-end" data-priority="P1" data-controls="program python">
+  <div class="case-top"><a class="case-id" href="#TC-058">TC-058</a><span class="priority P1">P1</span></div>
+  <h3><code>test_page_loads_with_all_three_sections</code></h3>
+  <p class="metadata">Python · End-to-end · User story: —</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-program">Program overview and validation</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P1 - confirms the page actually renders its layout.</p><p>Entry: load the dashboard&#x27;s real root page in a real browser.</p><p>Exit: the Program, Database, and Tests section headings are all visible on the page.</p><p class="source">Source: <code>python_tests/test_dashboard_ui.py:15</code></p></details>
+</article>
+<article class="case" id="TC-059" data-suite="Python" data-category="End-to-end" data-priority="P0" data-controls="fuel python">
+  <div class="case-top"><a class="case-id" href="#TC-059">TC-059</a><span class="priority P0">P0</span></div>
+  <h3><code>test_clicking_fuel_check_shows_ran_ok</code></h3>
+  <p class="metadata">Python · End-to-end · User story: —</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-fuel">Fuel</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P0 - proves a module button actually works end to end: real click, real fetch, real backend call, real DOM update.</p><p>Entry: load the dashboard, click the &quot;Fuel&quot; check button.</p><p>Exit: the program status badge updates to show the fuel check ran successfully, and the real output text appears in the output panel.</p><p class="source">Source: <code>python_tests/test_dashboard_ui.py:31</code></p></details>
+</article>
+<article class="case" id="TC-060" data-suite="Python" data-category="End-to-end" data-priority="P0" data-controls="full flight-path database python">
+  <div class="case-top"><a class="case-id" href="#TC-060">TC-060</a><span class="priority P0">P0</span></div>
+  <h3><code>test_clicking_full_mission_populates_database_table</code></h3>
+  <p class="metadata">Python · End-to-end · User story: US-DSH-001</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-full">Full Mission</a> · <a href="/#control-flight-path">Flight path</a> · <a href="/#control-database">Telemetry database</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>Priority: P0 - proves the whole chain works together: running the mission through the real UI actually ends up populating the real database table shown on the same page.</p><p>Entry: load the dashboard, click &quot;Full Mission&quot;.</p><p>Exit: the program status badge shows success, and the database section&#x27;s row count updates to show real rows (not &quot;0 rows&quot; or the &quot;no telemetry.db yet&quot; message).</p><p class="source">Source: <code>python_tests/test_dashboard_ui.py:50</code></p></details>
+</article>
+<article class="case" id="TC-061" data-suite="Python" data-category="End-to-end" data-priority="P0" data-controls="flight full flight-path python">
+  <div class="case-top"><a class="case-id" href="#TC-061">TC-061</a><span class="priority P0">P0</span></div>
+  <h3><code>test_reaches_coordinate_destination[destination0]</code></h3>
+  <p class="metadata">Python · End-to-end · User story: —</p>
+  <p class="scenario">Destination (0, 0) meters. The mission must finish at exactly these coordinates.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-flight">Flight</a> · <a href="/#control-full">Full Mission</a> · <a href="/#control-flight-path">Flight path</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>P0: from a fresh config, arrive exactly at destinations in any direction.</p><p class="source">Source: <code>python_tests/test_drone_end_to_end.py:95</code></p></details>
+</article>
+<article class="case" id="TC-062" data-suite="Python" data-category="End-to-end" data-priority="P0" data-controls="flight full flight-path python">
+  <div class="case-top"><a class="case-id" href="#TC-062">TC-062</a><span class="priority P0">P0</span></div>
+  <h3><code>test_reaches_coordinate_destination[destination1]</code></h3>
+  <p class="metadata">Python · End-to-end · User story: —</p>
+  <p class="scenario">Destination (-3, 4) meters. The mission must finish at exactly these coordinates.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-flight">Flight</a> · <a href="/#control-full">Full Mission</a> · <a href="/#control-flight-path">Flight path</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>P0: from a fresh config, arrive exactly at destinations in any direction.</p><p class="source">Source: <code>python_tests/test_drone_end_to_end.py:95</code></p></details>
+</article>
+<article class="case" id="TC-063" data-suite="Python" data-category="End-to-end" data-priority="P0" data-controls="flight full flight-path python">
+  <div class="case-top"><a class="case-id" href="#TC-063">TC-063</a><span class="priority P0">P0</span></div>
+  <h3><code>test_reaches_coordinate_destination[destination2]</code></h3>
+  <p class="metadata">Python · End-to-end · User story: —</p>
+  <p class="scenario">Destination (3, -4) meters. The mission must finish at exactly these coordinates.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-flight">Flight</a> · <a href="/#control-full">Full Mission</a> · <a href="/#control-flight-path">Flight path</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>P0: from a fresh config, arrive exactly at destinations in any direction.</p><p class="source">Source: <code>python_tests/test_drone_end_to_end.py:95</code></p></details>
+</article>
+<article class="case" id="TC-064" data-suite="Python" data-category="End-to-end" data-priority="P0" data-controls="flight full flight-path python">
+  <div class="case-top"><a class="case-id" href="#TC-064">TC-064</a><span class="priority P0">P0</span></div>
+  <h3><code>test_reaches_coordinate_destination[destination3]</code></h3>
+  <p class="metadata">Python · End-to-end · User story: —</p>
+  <p class="scenario">Destination (-3, -4) meters. The mission must finish at exactly these coordinates.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-flight">Flight</a> · <a href="/#control-full">Full Mission</a> · <a href="/#control-flight-path">Flight path</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>P0: from a fresh config, arrive exactly at destinations in any direction.</p><p class="source">Source: <code>python_tests/test_drone_end_to_end.py:95</code></p></details>
+</article>
+<article class="case" id="TC-065" data-suite="Python" data-category="End-to-end" data-priority="P0" data-controls="flight full flight-path python">
+  <div class="case-top"><a class="case-id" href="#TC-065">TC-065</a><span class="priority P0">P0</span></div>
+  <h3><code>test_reaches_coordinate_destination[destination4]</code></h3>
+  <p class="metadata">Python · End-to-end · User story: —</p>
+  <p class="scenario">Destination (0.2, 0.3) meters. The mission must finish at exactly these coordinates.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-flight">Flight</a> · <a href="/#control-full">Full Mission</a> · <a href="/#control-flight-path">Flight path</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>P0: from a fresh config, arrive exactly at destinations in any direction.</p><p class="source">Source: <code>python_tests/test_drone_end_to_end.py:95</code></p></details>
+</article>
+<article class="case" id="TC-066" data-suite="Python" data-category="End-to-end" data-priority="P0" data-controls="flight full flight-path python">
+  <div class="case-top"><a class="case-id" href="#TC-066">TC-066</a><span class="priority P0">P0</span></div>
+  <h3><code>test_reaches_coordinate_destination[destination5]</code></h3>
+  <p class="metadata">Python · End-to-end · User story: —</p>
+  <p class="scenario">Destination (0, 5) meters. The mission must finish at exactly these coordinates.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-flight">Flight</a> · <a href="/#control-full">Full Mission</a> · <a href="/#control-flight-path">Flight path</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>P0: from a fresh config, arrive exactly at destinations in any direction.</p><p class="source">Source: <code>python_tests/test_drone_end_to_end.py:95</code></p></details>
+</article>
+<article class="case" id="TC-067" data-suite="Python" data-category="End-to-end" data-priority="P0" data-controls="flight full flight-path python">
+  <div class="case-top"><a class="case-id" href="#TC-067">TC-067</a><span class="priority P0">P0</span></div>
+  <h3><code>test_reaches_coordinate_destination[destination6]</code></h3>
+  <p class="metadata">Python · End-to-end · User story: —</p>
+  <p class="scenario">Destination (5, 0) meters. The mission must finish at exactly these coordinates.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-flight">Flight</a> · <a href="/#control-full">Full Mission</a> · <a href="/#control-flight-path">Flight path</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>P0: from a fresh config, arrive exactly at destinations in any direction.</p><p class="source">Source: <code>python_tests/test_drone_end_to_end.py:95</code></p></details>
+</article>
+<article class="case" id="TC-068" data-suite="Python" data-category="End-to-end" data-priority="P0" data-controls="flight full negative-flight python">
+  <div class="case-top"><a class="case-id" href="#TC-068">TC-068</a><span class="priority P0">P0</span></div>
+  <h3><code>test_invalid_destination_blocks_flight[]</code></h3>
+  <p class="metadata">Python · End-to-end · User story: US-CFG-001</p>
+  <p class="scenario">Invalid configuration: both destination coordinates are missing. Reject before liftoff.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-flight">Flight</a> · <a href="/#control-full">Full Mission</a> · <a href="/#control-negative-flight">Negative: Invalid flight destination</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>P0: missing, malformed, nonfinite, or excessive coordinates cannot launch.</p><p class="source">Source: <code>python_tests/test_drone_end_to_end.py:112</code></p></details>
+</article>
+<article class="case" id="TC-069" data-suite="Python" data-category="End-to-end" data-priority="P0" data-controls="flight full negative-flight python">
+  <div class="case-top"><a class="case-id" href="#TC-069">TC-069</a><span class="priority P0">P0</span></div>
+  <h3><code>test_invalid_destination_blocks_flight[destinationX=3\n]</code></h3>
+  <p class="metadata">Python · End-to-end · User story: US-CFG-001</p>
+  <p class="scenario">Invalid configuration: destinationX=3. Reject before liftoff.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-flight">Flight</a> · <a href="/#control-full">Full Mission</a> · <a href="/#control-negative-flight">Negative: Invalid flight destination</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>P0: missing, malformed, nonfinite, or excessive coordinates cannot launch.</p><p class="source">Source: <code>python_tests/test_drone_end_to_end.py:112</code></p></details>
+</article>
+<article class="case" id="TC-070" data-suite="Python" data-category="End-to-end" data-priority="P0" data-controls="flight full negative-flight python">
+  <div class="case-top"><a class="case-id" href="#TC-070">TC-070</a><span class="priority P0">P0</span></div>
+  <h3><code>test_invalid_destination_blocks_flight[destinationY=4\n]</code></h3>
+  <p class="metadata">Python · End-to-end · User story: US-CFG-001</p>
+  <p class="scenario">Invalid configuration: destinationY=4. Reject before liftoff.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-flight">Flight</a> · <a href="/#control-full">Full Mission</a> · <a href="/#control-negative-flight">Negative: Invalid flight destination</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>P0: missing, malformed, nonfinite, or excessive coordinates cannot launch.</p><p class="source">Source: <code>python_tests/test_drone_end_to_end.py:112</code></p></details>
+</article>
+<article class="case" id="TC-071" data-suite="Python" data-category="End-to-end" data-priority="P0" data-controls="flight full negative-flight python">
+  <div class="case-top"><a class="case-id" href="#TC-071">TC-071</a><span class="priority P0">P0</span></div>
+  <h3><code>test_invalid_destination_blocks_flight[destinationX=nan\ndestinationY=4\n]</code></h3>
+  <p class="metadata">Python · End-to-end · User story: US-CFG-001</p>
+  <p class="scenario">Invalid configuration: destinationX=nan; destinationY=4. Reject before liftoff.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-flight">Flight</a> · <a href="/#control-full">Full Mission</a> · <a href="/#control-negative-flight">Negative: Invalid flight destination</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>P0: missing, malformed, nonfinite, or excessive coordinates cannot launch.</p><p class="source">Source: <code>python_tests/test_drone_end_to_end.py:112</code></p></details>
+</article>
+<article class="case" id="TC-072" data-suite="Python" data-category="End-to-end" data-priority="P0" data-controls="flight full negative-flight python">
+  <div class="case-top"><a class="case-id" href="#TC-072">TC-072</a><span class="priority P0">P0</span></div>
+  <h3><code>test_invalid_destination_blocks_flight[destinationX=3\ndestinationY=inf\n]</code></h3>
+  <p class="metadata">Python · End-to-end · User story: US-CFG-001</p>
+  <p class="scenario">Invalid configuration: destinationX=3; destinationY=inf. Reject before liftoff.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-flight">Flight</a> · <a href="/#control-full">Full Mission</a> · <a href="/#control-negative-flight">Negative: Invalid flight destination</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>P0: missing, malformed, nonfinite, or excessive coordinates cannot launch.</p><p class="source">Source: <code>python_tests/test_drone_end_to_end.py:112</code></p></details>
+</article>
+<article class="case" id="TC-073" data-suite="Python" data-category="End-to-end" data-priority="P0" data-controls="flight full negative-flight python">
+  <div class="case-top"><a class="case-id" href="#TC-073">TC-073</a><span class="priority P0">P0</span></div>
+  <h3><code>test_invalid_destination_blocks_flight[destinationX=3junk\ndestinationY=4\n]</code></h3>
+  <p class="metadata">Python · End-to-end · User story: US-CFG-001</p>
+  <p class="scenario">Invalid configuration: destinationX=3junk; destinationY=4. Reject before liftoff.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-flight">Flight</a> · <a href="/#control-full">Full Mission</a> · <a href="/#control-negative-flight">Negative: Invalid flight destination</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>P0: missing, malformed, nonfinite, or excessive coordinates cannot launch.</p><p class="source">Source: <code>python_tests/test_drone_end_to_end.py:112</code></p></details>
+</article>
+<article class="case" id="TC-074" data-suite="Python" data-category="End-to-end" data-priority="P0" data-controls="flight full negative-flight python">
+  <div class="case-top"><a class="case-id" href="#TC-074">TC-074</a><span class="priority P0">P0</span></div>
+  <h3><code>test_invalid_destination_blocks_flight[destinationX=10001\ndestinationY=0\n]</code></h3>
+  <p class="metadata">Python · End-to-end · User story: US-CFG-001</p>
+  <p class="scenario">Invalid configuration: destinationX=10001; destinationY=0. Reject before liftoff.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-flight">Flight</a> · <a href="/#control-full">Full Mission</a> · <a href="/#control-negative-flight">Negative: Invalid flight destination</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>P0: missing, malformed, nonfinite, or excessive coordinates cannot launch.</p><p class="source">Source: <code>python_tests/test_drone_end_to_end.py:112</code></p></details>
+</article>
+<article class="case" id="TC-075" data-suite="Python" data-category="End-to-end" data-priority="P0" data-controls="flight full negative-flight python">
+  <div class="case-top"><a class="case-id" href="#TC-075">TC-075</a><span class="priority P0">P0</span></div>
+  <h3><code>test_invalid_destination_blocks_flight[destinationX=3\ndestinationY=4\ndestinationX=invalid\n]</code></h3>
+  <p class="metadata">Python · End-to-end · User story: US-CFG-001</p>
+  <p class="scenario">Invalid configuration: destinationX=3; destinationY=4; destinationX=invalid. Reject before liftoff.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-flight">Flight</a> · <a href="/#control-full">Full Mission</a> · <a href="/#control-negative-flight">Negative: Invalid flight destination</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>P0: missing, malformed, nonfinite, or excessive coordinates cannot launch.</p><p class="source">Source: <code>python_tests/test_drone_end_to_end.py:112</code></p></details>
+</article>
+<article class="case" id="TC-076" data-suite="Python" data-category="End-to-end" data-priority="P0" data-controls="full database python">
+  <div class="case-top"><a class="case-id" href="#TC-076">TC-076</a><span class="priority P0">P0</span></div>
+  <h3><code>test_preserves_legacy_altitude_telemetry</code></h3>
+  <p class="metadata">Python · End-to-end · User story: US-TEL-001</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-full">Full Mission</a> · <a href="/#control-database">Telemetry database</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>P0: migration archives old rows and new coordinate runs append successfully.</p><p class="source">Source: <code>python_tests/test_drone_end_to_end.py:125</code></p></details>
+</article>
+<article class="case" id="TC-077" data-suite="Python" data-category="End-to-end" data-priority="P1" data-controls="flight-path python">
+  <div class="case-top"><a class="case-id" href="#TC-077">TC-077</a><span class="priority P1">P1</span></div>
+  <h3><code>test_flight_path_shows_only_latest_mission</code></h3>
+  <p class="metadata">Python · End-to-end · User story: US-TEL-001</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-flight-path">Flight path</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>P1: mixed historical runs render only the latest route, including negative coordinates.</p><p class="source">Source: <code>python_tests/test_dashboard_ui.py:87</code></p></details>
+</article>
+<article class="case" id="TC-078" data-suite="Python" data-category="End-to-end" data-priority="P1" data-controls="flight-path database python">
+  <div class="case-top"><a class="case-id" href="#TC-078">TC-078</a><span class="priority P1">P1</span></div>
+  <h3><code>test_flight_path_clears_when_database_becomes_empty</code></h3>
+  <p class="metadata">Python · End-to-end · User story: US-TEL-001</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-flight-path">Flight path</a> · <a href="/#control-database">Telemetry database</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>P1: refreshing an empty database clears a previously displayed route.</p><p class="source">Source: <code>python_tests/test_dashboard_ui.py:104</code></p></details>
+</article>
+<article class="case" id="TC-079" data-suite="Python" data-category="End-to-end" data-priority="P0" data-controls="flight-path python">
+  <div class="case-top"><a class="case-id" href="#TC-079">TC-079</a><span class="priority P0">P0</span></div>
+  <h3><code>test_flight_path_does_not_claim_arrival_after_failure</code></h3>
+  <p class="metadata">Python · End-to-end · User story: US-TEL-001</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-flight-path">Flight path</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>P0: a failed latest run must not show the earlier mission&#x27;s destination as reached.</p><p class="source">Source: <code>python_tests/test_dashboard_ui.py:117</code></p></details>
+</article>
+<article class="case" id="TC-080" data-suite="Python" data-category="Integration" data-priority="P0" data-controls="negative-fuel python">
+  <div class="case-top"><a class="case-id" href="#TC-080">TC-080</a><span class="priority P0">P0</span></div>
+  <h3><code>test_negative_check_returns_real_failure_without_changing_mission[fuel]</code></h3>
+  <p class="metadata">Python · Integration · User story: US-DSH-001</p>
+  <p class="scenario">Scenario: empty fuel. Expect process exit code 1 and the matching failure output.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-negative-fuel">Negative: Empty fuel</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>P0: inject one unhealthy input; real check exits 1, preserving config and telemetry.</p><p class="source">Source: <code>python_tests/test_dashboard_routes.py:155</code></p></details>
+</article>
+<article class="case" id="TC-081" data-suite="Python" data-category="Integration" data-priority="P0" data-controls="negative-diagnostics python">
+  <div class="case-top"><a class="case-id" href="#TC-081">TC-081</a><span class="priority P0">P0</span></div>
+  <h3><code>test_negative_check_returns_real_failure_without_changing_mission[diagnostics]</code></h3>
+  <p class="metadata">Python · Integration · User story: US-DSH-001</p>
+  <p class="scenario">Scenario: failed X-BAT diagnostics. Expect process exit code 1 and the matching failure output.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-negative-diagnostics">Negative: Fail X-BAT diagnostics</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>P0: inject one unhealthy input; real check exits 1, preserving config and telemetry.</p><p class="source">Source: <code>python_tests/test_dashboard_routes.py:155</code></p></details>
+</article>
+<article class="case" id="TC-082" data-suite="Python" data-category="Integration" data-priority="P0" data-controls="negative-power python">
+  <div class="case-top"><a class="case-id" href="#TC-082">TC-082</a><span class="priority P0">P0</span></div>
+  <h3><code>test_negative_check_returns_real_failure_without_changing_mission[power]</code></h3>
+  <p class="metadata">Python · Integration · User story: US-DSH-001</p>
+  <p class="scenario">Scenario: offline power. Expect process exit code 1 and the matching failure output.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-negative-power">Negative: Power offline</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>P0: inject one unhealthy input; real check exits 1, preserving config and telemetry.</p><p class="source">Source: <code>python_tests/test_dashboard_routes.py:155</code></p></details>
+</article>
+<article class="case" id="TC-083" data-suite="Python" data-category="Integration" data-priority="P0" data-controls="negative-navigation python">
+  <div class="case-top"><a class="case-id" href="#TC-083">TC-083</a><span class="priority P0">P0</span></div>
+  <h3><code>test_negative_check_returns_real_failure_without_changing_mission[navigation]</code></h3>
+  <p class="metadata">Python · Integration · User story: US-DSH-001</p>
+  <p class="scenario">Scenario: lost navigation lock. Expect process exit code 1 and the matching failure output.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-negative-navigation">Negative: Navigation lock lost</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>P0: inject one unhealthy input; real check exits 1, preserving config and telemetry.</p><p class="source">Source: <code>python_tests/test_dashboard_routes.py:155</code></p></details>
+</article>
+<article class="case" id="TC-084" data-suite="Python" data-category="Integration" data-priority="P0" data-controls="negative-communications python">
+  <div class="case-top"><a class="case-id" href="#TC-084">TC-084</a><span class="priority P0">P0</span></div>
+  <h3><code>test_negative_check_returns_real_failure_without_changing_mission[communications]</code></h3>
+  <p class="metadata">Python · Integration · User story: US-DSH-001</p>
+  <p class="scenario">Scenario: communications down. Expect process exit code 1 and the matching failure output.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-negative-communications">Negative: Communications down</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>P0: inject one unhealthy input; real check exits 1, preserving config and telemetry.</p><p class="source">Source: <code>python_tests/test_dashboard_routes.py:155</code></p></details>
+</article>
+<article class="case" id="TC-085" data-suite="Python" data-category="Integration" data-priority="P0" data-controls="negative-preparation python">
+  <div class="case-top"><a class="case-id" href="#TC-085">TC-085</a><span class="priority P0">P0</span></div>
+  <h3><code>test_negative_check_returns_real_failure_without_changing_mission[preparation]</code></h3>
+  <p class="metadata">Python · Integration · User story: US-DSH-001</p>
+  <p class="scenario">Scenario: diagnostics failure during preparation. Expect process exit code 1 and the matching failure output.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-negative-preparation">Negative: Fail preparation</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>P0: inject one unhealthy input; real check exits 1, preserving config and telemetry.</p><p class="source">Source: <code>python_tests/test_dashboard_routes.py:155</code></p></details>
+</article>
+<article class="case" id="TC-086" data-suite="Python" data-category="Integration" data-priority="P0" data-controls="negative-deployment python">
+  <div class="case-top"><a class="case-id" href="#TC-086">TC-086</a><span class="priority P0">P0</span></div>
+  <h3><code>test_negative_check_returns_real_failure_without_changing_mission[deployment]</code></h3>
+  <p class="metadata">Python · Integration · User story: US-DSH-001</p>
+  <p class="scenario">Scenario: power failure at deployment readiness. Expect process exit code 1 and the matching failure output.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-negative-deployment">Negative: Fail deployment</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>P0: inject one unhealthy input; real check exits 1, preserving config and telemetry.</p><p class="source">Source: <code>python_tests/test_dashboard_routes.py:155</code></p></details>
+</article>
+<article class="case" id="TC-087" data-suite="Python" data-category="Integration" data-priority="P0" data-controls="negative-flight python">
+  <div class="case-top"><a class="case-id" href="#TC-087">TC-087</a><span class="priority P0">P0</span></div>
+  <h3><code>test_negative_check_returns_real_failure_without_changing_mission[flight]</code></h3>
+  <p class="metadata">Python · Integration · User story: US-DSH-001</p>
+  <p class="scenario">Scenario: invalid destination rejected before liftoff. Expect process exit code 1 and the matching failure output.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-negative-flight">Negative: Invalid flight destination</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>P0: inject one unhealthy input; real check exits 1, preserving config and telemetry.</p><p class="source">Source: <code>python_tests/test_dashboard_routes.py:155</code></p></details>
+</article>
+<article class="case" id="TC-088" data-suite="Python" data-category="Integration" data-priority="P0" data-controls="negative-full database python">
+  <div class="case-top"><a class="case-id" href="#TC-088">TC-088</a><span class="priority P0">P0</span></div>
+  <h3><code>test_negative_check_returns_real_failure_without_changing_mission[full]</code></h3>
+  <p class="metadata">Python · Integration · User story: US-DSH-001</p>
+  <p class="scenario">Scenario: communications failure aborts the full mission during preparation. Expect process exit code 1 and the matching failure output.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-negative-full">Negative: Fail full mission</a> · <a href="/#control-database">Telemetry database</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>P0: inject one unhealthy input; real check exits 1, preserving config and telemetry.</p><p class="source">Source: <code>python_tests/test_dashboard_routes.py:155</code></p></details>
+</article>
+<article class="case" id="TC-089" data-suite="Python" data-category="Integration" data-priority="P0" data-controls="program python">
+  <div class="case-top"><a class="case-id" href="#TC-089">TC-089</a><span class="priority P0">P0</span></div>
+  <h3><code>test_negative_scenario_rejects_unknown_modules</code></h3>
+  <p class="metadata">Python · Integration · User story: US-DSH-001</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-program">Program overview and validation</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>P0: reject unknown scenario names before any subprocess runs.</p><p class="source">Source: <code>python_tests/test_dashboard_routes.py:180</code></p></details>
+</article>
+<article class="case" id="TC-090" data-suite="Python" data-category="End-to-end" data-priority="P0" data-controls="negative-fuel python">
+  <div class="case-top"><a class="case-id" href="#TC-090">TC-090</a><span class="priority P0">P0</span></div>
+  <h3><code>test_negative_buttons_show_expected_real_failure[fuel]</code></h3>
+  <p class="metadata">Python · End-to-end · User story: US-DSH-001</p>
+  <p class="scenario">Scenario: empty fuel. Expect process exit code 1 and the matching failure output.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-negative-fuel">Negative: Empty fuel</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>P0: each negative button runs the real failing check and renders its exit code.</p><p class="source">Source: <code>python_tests/test_dashboard_ui.py:143</code></p></details>
+</article>
+<article class="case" id="TC-091" data-suite="Python" data-category="End-to-end" data-priority="P0" data-controls="negative-diagnostics python">
+  <div class="case-top"><a class="case-id" href="#TC-091">TC-091</a><span class="priority P0">P0</span></div>
+  <h3><code>test_negative_buttons_show_expected_real_failure[diagnostics]</code></h3>
+  <p class="metadata">Python · End-to-end · User story: US-DSH-001</p>
+  <p class="scenario">Scenario: failed X-BAT diagnostics. Expect process exit code 1 and the matching failure output.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-negative-diagnostics">Negative: Fail X-BAT diagnostics</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>P0: each negative button runs the real failing check and renders its exit code.</p><p class="source">Source: <code>python_tests/test_dashboard_ui.py:143</code></p></details>
+</article>
+<article class="case" id="TC-092" data-suite="Python" data-category="End-to-end" data-priority="P0" data-controls="negative-power python">
+  <div class="case-top"><a class="case-id" href="#TC-092">TC-092</a><span class="priority P0">P0</span></div>
+  <h3><code>test_negative_buttons_show_expected_real_failure[power]</code></h3>
+  <p class="metadata">Python · End-to-end · User story: US-DSH-001</p>
+  <p class="scenario">Scenario: offline power. Expect process exit code 1 and the matching failure output.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-negative-power">Negative: Power offline</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>P0: each negative button runs the real failing check and renders its exit code.</p><p class="source">Source: <code>python_tests/test_dashboard_ui.py:143</code></p></details>
+</article>
+<article class="case" id="TC-093" data-suite="Python" data-category="End-to-end" data-priority="P0" data-controls="negative-navigation python">
+  <div class="case-top"><a class="case-id" href="#TC-093">TC-093</a><span class="priority P0">P0</span></div>
+  <h3><code>test_negative_buttons_show_expected_real_failure[navigation]</code></h3>
+  <p class="metadata">Python · End-to-end · User story: US-DSH-001</p>
+  <p class="scenario">Scenario: lost navigation lock. Expect process exit code 1 and the matching failure output.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-negative-navigation">Negative: Navigation lock lost</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>P0: each negative button runs the real failing check and renders its exit code.</p><p class="source">Source: <code>python_tests/test_dashboard_ui.py:143</code></p></details>
+</article>
+<article class="case" id="TC-094" data-suite="Python" data-category="End-to-end" data-priority="P0" data-controls="negative-communications python">
+  <div class="case-top"><a class="case-id" href="#TC-094">TC-094</a><span class="priority P0">P0</span></div>
+  <h3><code>test_negative_buttons_show_expected_real_failure[communications]</code></h3>
+  <p class="metadata">Python · End-to-end · User story: US-DSH-001</p>
+  <p class="scenario">Scenario: communications down. Expect process exit code 1 and the matching failure output.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-negative-communications">Negative: Communications down</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>P0: each negative button runs the real failing check and renders its exit code.</p><p class="source">Source: <code>python_tests/test_dashboard_ui.py:143</code></p></details>
+</article>
+<article class="case" id="TC-095" data-suite="Python" data-category="End-to-end" data-priority="P0" data-controls="negative-preparation python">
+  <div class="case-top"><a class="case-id" href="#TC-095">TC-095</a><span class="priority P0">P0</span></div>
+  <h3><code>test_negative_buttons_show_expected_real_failure[preparation]</code></h3>
+  <p class="metadata">Python · End-to-end · User story: US-DSH-001</p>
+  <p class="scenario">Scenario: diagnostics failure during preparation. Expect process exit code 1 and the matching failure output.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-negative-preparation">Negative: Fail preparation</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>P0: each negative button runs the real failing check and renders its exit code.</p><p class="source">Source: <code>python_tests/test_dashboard_ui.py:143</code></p></details>
+</article>
+<article class="case" id="TC-096" data-suite="Python" data-category="End-to-end" data-priority="P0" data-controls="negative-deployment python">
+  <div class="case-top"><a class="case-id" href="#TC-096">TC-096</a><span class="priority P0">P0</span></div>
+  <h3><code>test_negative_buttons_show_expected_real_failure[deployment]</code></h3>
+  <p class="metadata">Python · End-to-end · User story: US-DSH-001</p>
+  <p class="scenario">Scenario: power failure at deployment readiness. Expect process exit code 1 and the matching failure output.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-negative-deployment">Negative: Fail deployment</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>P0: each negative button runs the real failing check and renders its exit code.</p><p class="source">Source: <code>python_tests/test_dashboard_ui.py:143</code></p></details>
+</article>
+<article class="case" id="TC-097" data-suite="Python" data-category="End-to-end" data-priority="P0" data-controls="negative-flight python">
+  <div class="case-top"><a class="case-id" href="#TC-097">TC-097</a><span class="priority P0">P0</span></div>
+  <h3><code>test_negative_buttons_show_expected_real_failure[flight]</code></h3>
+  <p class="metadata">Python · End-to-end · User story: US-DSH-001</p>
+  <p class="scenario">Scenario: invalid destination rejected before liftoff. Expect process exit code 1 and the matching failure output.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-negative-flight">Negative: Invalid flight destination</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>P0: each negative button runs the real failing check and renders its exit code.</p><p class="source">Source: <code>python_tests/test_dashboard_ui.py:143</code></p></details>
+</article>
+<article class="case" id="TC-098" data-suite="Python" data-category="End-to-end" data-priority="P0" data-controls="negative-full flight-path python">
+  <div class="case-top"><a class="case-id" href="#TC-098">TC-098</a><span class="priority P0">P0</span></div>
+  <h3><code>test_negative_buttons_show_expected_real_failure[full]</code></h3>
+  <p class="metadata">Python · End-to-end · User story: US-DSH-001</p>
+  <p class="scenario">Scenario: communications failure aborts the full mission during preparation. Expect process exit code 1 and the matching failure output.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-negative-full">Negative: Fail full mission</a> · <a href="/#control-flight-path">Flight path</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>P0: each negative button runs the real failing check and renders its exit code.</p><p class="source">Source: <code>python_tests/test_dashboard_ui.py:143</code></p></details>
+</article>
+<article class="case" id="TC-099" data-suite="Python" data-category="End-to-end" data-priority="P0" data-controls="negative-fuel python">
+  <div class="case-top"><a class="case-id" href="#TC-099">TC-099</a><span class="priority P0">P0</span></div>
+  <h3><code>test_negative_test_highlights_unexpected_pass</code></h3>
+  <p class="metadata">Python · End-to-end · User story: US-DSH-001</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-negative-fuel">Negative: Empty fuel</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>P0: a negative scenario that succeeds must be flagged as an unexpected pass.</p><p class="source">Source: <code>python_tests/test_dashboard_ui.py:162</code></p></details>
+</article>
+<article class="case" id="TC-100" data-suite="Python" data-category="End-to-end" data-priority="P0" data-controls="negative-full flight-path database python">
+  <div class="case-top"><a class="case-id" href="#TC-100">TC-100</a><span class="priority P0">P0</span></div>
+  <h3><code>test_negative_full_mission_plot_refresh_restores_saved_success</code></h3>
+  <p class="metadata">Python · End-to-end · User story: US-TEL-001</p>
+  
+  <p class="dashboard-links">Dashboard: <a href="/#control-negative-full">Negative: Fail full mission</a> · <a href="/#control-flight-path">Flight path</a> · <a href="/#control-database">Telemetry database</a> · <a href="/#control-python">Python test suite</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>P0: negative full mission shows its failed telemetry; Refresh restores the saved mission.</p><p class="source">Source: <code>python_tests/test_dashboard_ui.py:174</code></p></details>
+</article>
+<article class="case" id="TC-101" data-suite="Python" data-category="Integration" data-priority="P1" data-controls="cpp python cpp-failure">
+  <div class="case-top"><a class="case-id" href="#TC-101">TC-101</a><span class="priority P1">P1</span></div>
+  <h3><code>test_suite_failure_demo_is_isolated[cpp]</code></h3>
+  <p class="metadata">Python · Integration · User story: US-DSH-001</p>
+  <p class="scenario">Scenario: cpp.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-cpp">C++ test suite</a> · <a href="/#control-python">Python test suite</a> · <a href="/#control-cpp-failure">C++ suite failure demo</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>P1: opt-in demos produce real runner failures without changing mission data or normal CTest discovery.</p><p class="source">Source: <code>python_tests/test_dashboard_routes.py:197</code></p></details>
+</article>
+<article class="case" id="TC-102" data-suite="Python" data-category="Integration" data-priority="P1" data-controls="python python-failure">
+  <div class="case-top"><a class="case-id" href="#TC-102">TC-102</a><span class="priority P1">P1</span></div>
+  <h3><code>test_suite_failure_demo_is_isolated[python]</code></h3>
+  <p class="metadata">Python · Integration · User story: US-DSH-001</p>
+  <p class="scenario">Scenario: python.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-python">Python test suite</a> · <a href="/#control-python-failure">Python suite failure demo</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>P1: opt-in demos produce real runner failures without changing mission data or normal CTest discovery.</p><p class="source">Source: <code>python_tests/test_dashboard_routes.py:197</code></p></details>
+</article>
+<article class="case" id="TC-103" data-suite="Python" data-category="End-to-end" data-priority="P1" data-controls="cpp python cpp-failure">
+  <div class="case-top"><a class="case-id" href="#TC-103">TC-103</a><span class="priority P1">P1</span></div>
+  <h3><code>test_suite_failure_demo_button_shows_expected_failure[cpp]</code></h3>
+  <p class="metadata">Python · End-to-end · User story: US-DSH-001</p>
+  <p class="scenario">Scenario: cpp.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-cpp">C++ test suite</a> · <a href="/#control-python">Python test suite</a> · <a href="/#control-cpp-failure">C++ suite failure demo</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>P1: each suite&#x27;s failure button shows the real assertion, runner exit code, and red expected-failure badge.</p><p class="source">Source: <code>python_tests/test_dashboard_ui.py:195</code></p></details>
+</article>
+<article class="case" id="TC-104" data-suite="Python" data-category="End-to-end" data-priority="P1" data-controls="python python-failure">
+  <div class="case-top"><a class="case-id" href="#TC-104">TC-104</a><span class="priority P1">P1</span></div>
+  <h3><code>test_suite_failure_demo_button_shows_expected_failure[python]</code></h3>
+  <p class="metadata">Python · End-to-end · User story: US-DSH-001</p>
+  <p class="scenario">Scenario: python.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-python">Python test suite</a> · <a href="/#control-python-failure">Python suite failure demo</a></p>
+  <details><summary>Purpose and verification criteria</summary><p>P1: each suite&#x27;s failure button shows the real assertion, runner exit code, and red expected-failure badge.</p><p class="source">Source: <code>python_tests/test_dashboard_ui.py:195</code></p></details>
+</article></section>
+<p id="empty" hidden>No test cases match these filters.</p>
+<footer>Source: <code>docs/test_plan.md</code>, with verification comments from the C++ and Python suites. Parameterized scenarios are listed individually; browser cases use Chromium. CI checks and static analysis are described separately in the test plan and are not counted as automated test cases.<br>Regenerate with <code>python3 scripts/build_test_cases_page.py</code>.</footer>
+</main>
+<script>
+const cases = [...document.querySelectorAll('.case')];
+const search = document.getElementById('search');
+const suite = document.getElementById('suite');
+const category = document.getElementById('category');
+const priority = document.getElementById('priority');
+const control = document.getElementById('control');
+const initial = new URLSearchParams(window.location.search);
+for (const [key, element] of [['q', search], ['suite', suite], ['type', category], ['priority', priority], ['control', control]]) {
+    element.value = initial.get(key) || '';
+}
+function filterCases() {
+    const query = search.value.trim().toLowerCase();
+    let shown = 0;
+    for (const item of cases) {
+        item.hidden = !((!query || item.textContent.toLowerCase().includes(query))
+            && (!control.value || item.dataset.controls.split(' ').includes(control.value))
+            && (!suite.value || item.dataset.suite === suite.value)
+            && (!category.value || item.dataset.category === category.value)
+            && (!priority.value || item.dataset.priority === priority.value));
+        if (!item.hidden) shown++;
+    }
+    document.getElementById('result-count').textContent = `Showing ${shown} of ${cases.length} test cases`;
+    document.getElementById('empty').hidden = shown !== 0;
+    const url = new URL(window.location.href);
+    for (const [key, element] of [['q', search], ['suite', suite], ['type', category], ['priority', priority], ['control', control]]) {
+        if (element.value) url.searchParams.set(key, element.value);
+        else url.searchParams.delete(key);
+    }
+    window.history.replaceState(null, '', url);
+}
+for (const element of [search, suite, category, priority, control]) element.addEventListener('input', filterCases);
+filterCases();
+</script>
+</body></html>

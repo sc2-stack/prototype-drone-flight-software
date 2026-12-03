@@ -1,0 +1,46 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Debug Drone (full mission)",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/Drone",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "MIMode": "lldb",
+            "preLaunchTask": "CMake: build",
+            "externalConsole": false
+        },
+        {
+            "name": "Debug Drone_tests (GoogleTest)",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/Drone_tests",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "MIMode": "lldb",
+            "preLaunchTask": "CMake: build",
+            "externalConsole": false
+        },
+        {
+            "name": "Debug Python tests (pytest)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "pytest",
+            "args": ["python_tests", "-v"],
+            "cwd": "${workspaceFolder}",
+            "python": "${workspaceFolder}/python_tests/.venv/bin/python",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "Debug dashboard (Flask)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/dashboard/app.py",
+            "cwd": "${workspaceFolder}",
+            "python": "${workspaceFolder}/python_tests/.venv/bin/python",
+            "console": "integratedTerminal"
+        }
+    ]
+}

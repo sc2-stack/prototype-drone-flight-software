@@ -1,0 +1,62 @@
+{
+    "tasks": [
+        {
+            "type": "shell",
+            "label": "CMake: configure",
+            "command": "cmake",
+            "args": ["-B", "build", "-S", "."],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": []
+        },
+        {
+            "type": "shell",
+            "label": "CMake: build",
+            "command": "cmake",
+            "args": ["--build", "build"],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "dependsOn": "CMake: configure",
+            "problemMatcher": ["$gcc"],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        },
+        {
+            "type": "shell",
+            "label": "CMake: run",
+            "command": "${workspaceFolder}/build/Drone",
+            "args": [],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "dependsOn": "CMake: build",
+            "problemMatcher": []
+        },
+        {
+            "type": "shell",
+            "label": "CMake: run tests",
+            "command": "ctest",
+            "args": ["--test-dir", "build", "--output-on-failure"],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "dependsOn": "CMake: build",
+            "problemMatcher": []
+        },
+        {
+            "type": "shell",
+            "label": "Python: run tests",
+            "command": "${workspaceFolder}/python_tests/.venv/bin/python",
+            "args": ["-m", "pytest", "python_tests", "-v"],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": []
+        }
+    ],
+    "version": "2.0.0"
+}
