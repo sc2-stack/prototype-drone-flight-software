@@ -10,7 +10,7 @@ Scope: Drone simulates one drone test flight — configuration load, five pre-fl
 
 ## 2. System Overview
 
-Drone is a simulated autonomous drone, built in C++20, that runs one test flight end to end: load its configuration, run five pre-flight checks, launch, travel to target coordinates, recheck three of those systems, and release a payload. It is themed after the kind of VTOL test aircraft Shield AI builds (e.g. V-BAT), and was built to practice the actual engineering work behind real flight-test tooling — not just to simulate a drone, but to simulate one the way a real test-automation engineer would need to verify it.
+Drone is a simulated autonomous drone, built in C++20, that runs one test flight end to end: load its configuration, run five pre-flight checks, launch, travel to target coordinates, recheck three of those systems, and release a payload. It was built to practice the actual engineering work behind real flight-test tooling — not just to simulate a drone, but to simulate one the way a real test-automation engineer would need to verify it.
 
 The program has two parts that matter: the flight software itself (`src/`, compiled to a single binary, `Drone`), and the tooling built around it to run and inspect it — a Python/Flask dashboard, a SQLite telemetry log, and two parallel automated test suites (C++ and Python). This document describes the program itself; a separate Test Plan document covers how it's tested.
 
@@ -241,25 +241,7 @@ Run it with `python_tests/.venv/bin/python dashboard/app.py`, then open `http://
 - The project targets a single mission run per process; `Drone` does not support running multiple concurrent missions.
 - MISRA C++ compliance is not independently verified — see Design Rationale and the companion Test Plan's Known Limitations section.
 
-## 12. Relationship to the Real V-BAT Drone
-
-**This section is a best-effort mapping based on publicly available material only** — Shield AI's own website, press coverage, and Wikipedia — not any internal or proprietary information about V-BAT's actual flight software or Hivemind autonomy stack, which this project has no access to and does not claim to replicate. Public figures below vary somewhat by source and by hardware revision (the current "Block 5.3" vs. earlier 128-series variants).
-
-V-BAT is Shield AI's real VTOL tail-sitter drone: about 165 lb (75 kg) max takeoff weight, 12.5 ft wingspan, 9.6 ft tall, launching and landing vertically in a 12×12 ft zone with no runway needed, then transitioning to horizontal flight in under 15 seconds. Endurance is 12+ hours, cruising around 98 km/h with a top speed near 157 km/h. It carries up to 40 lb of payload on 600 W of power — SAR, SATCOM, GNSS anti-jam, ADS-B Out, laser designator/rangefinder, and EO/MWIR sensors depending on configuration — with a datalink range of 130–180 km. It runs Shield AI's own Hivemind autonomy software, marketed around GPS/RF-denied navigation, and is in active military use (including recent deployments for maritime surveillance and strike).
-
-**What Drone models, loosely:** the five pre-flight checks (fuel, diagnostics, power, navigation, communications) correspond to the broad subsystem categories a real VTOL drone like V-BAT would need to verify healthy before flight — the heavy-fuel engine, overall avionics health, the payload power bus, GPS/RF-denied navigation, and the datalink back to a ground station. The deployment recheck (power, navigation, communications again) mirrors a real go/no-go gate immediately before a payload-dependent action.
-
-**What Drone deliberately simplifies or omits:**
-
-- V-BAT's real complexity is in the VTOL tail-sitter transition itself (vertical takeoff → horizontal cruise → vertical landing, autonomously, in seconds) and the Hivemind GPS/RF-denied navigation stack; Drone represents "flight" as straight-line travel to one local (x, y) destination, with no transition phase, no aerodynamics, and no obstacle avoidance or geographic navigation.
-- A real V-BAT mission runs for 12+ hours carrying real sensor payloads (SAR, EO/MWIR) and streaming real telemetry; Drone's mission is a single pass through five states with no sensor data and no duration.
-- Drone has no model of the ground control station, the datalink radio, or the specific payload being carried — only a single "release" event.
-- Most importantly: the actual Shield AI role is about building the **test automation tooling** around software like Drone's — CI triage, failure-mode categorization, defect reporting, simulation/hardware orchestration — not about writing the flight software itself. Drone plays the role of "system under test"; the Test Plan document and its CI pipeline are the closer analog to the real job.
-
-The simulation is a teaching and practice vehicle for flight-software test engineering patterns — state machines, safety checks, test doubles, CI — not a model of V-BAT's actual control software or Hivemind, which this project has no visibility into.
-
-## 13. References
+## 12. References
 
 - Companion document: **Drone Flight Software — Test Plan** (test strategy, priority classification, coverage matrix, CI/CD pipeline)
-- Shield AI V-BAT drone — the real system this project is thematically modeled after
 - Source repository: `Drone Flight Software` (local repository)

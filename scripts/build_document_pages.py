@@ -120,7 +120,7 @@ footer{color:var(--muted);font-size:12px;margin-top:24px}:focus-visible{outline:
 def build():
     documents = [
         ('docs/program_design_document.md', 'pdd.html', 'Program Design Document',
-         'The X-BAT simulator’s purpose, user stories, requirements, architecture, data model, and operating assumptions.'),
+         'The Z-BAT simulator’s purpose, user stories, requirements, architecture, data model, and operating assumptions.'),
         ('docs/test_plan.md', 'test-case-document.html', 'Test Case Document',
          'The complete test plan: strategy, acceptance criteria, priorities, coverage, all 104 case IDs, CI checks, and known limitations.'),
     ]
@@ -133,11 +133,11 @@ def build():
             nav += f'<a href="{target}"{current}>{label}</a>'
         html = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>X-BAT — {escape(title)}</title><style>{STYLE}</style></head>
+<title>Z-BAT — {escape(title)}</title><style>{STYLE}</style></head>
 <body><a class="skip" href="#document">Skip to document</a><div class="shell">
-<header><img class="logo" src="images/ShieldLogo.png" alt="Shield" width="895" height="187">
+<header><img class="logo" src="images/armor.png" alt="Armor" width="1414" height="424">
 <nav class="document-nav" aria-label="Documentation">{nav}</nav>
-<h1>X-BAT — {escape(title)}</h1><p class="subtitle">{escape(subtitle)}</p></header>
+<h1>Z-BAT — {escape(title)}</h1><p class="subtitle">{escape(subtitle)}</p></header>
 <div class="layout"><aside class="contents"><nav aria-label="Table of contents"><h2>Contents</h2><ol>{contents}</ol></nav></aside>
 <article id="document" aria-label="{escape(title)}">{content}</article></div>
 <footer>Static HTML edition of <code>{source}</code>. Regenerate with <code>python3 scripts/build_document_pages.py</code>.{' This page presents the full Test Plan as the Test Case Document; the searchable case catalog is linked above.' if filename == 'test-case-document.html' else ''}</footer>

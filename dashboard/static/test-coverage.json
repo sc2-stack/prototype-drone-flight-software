@@ -26,7 +26,7 @@
     ]
   },
   "diagnostics": {
-    "label": "X-BAT diagnostics",
+    "label": "Z-BAT diagnostics",
     "anchor": "control-diagnostics",
     "cases": [
       "TC-028",
@@ -193,7 +193,7 @@
     ]
   },
   "negative-diagnostics": {
-    "label": "Negative: Fail X-BAT diagnostics",
+    "label": "Negative: Fail Z-BAT diagnostics",
     "anchor": "control-negative-diagnostics",
     "cases": [
       "TC-028",

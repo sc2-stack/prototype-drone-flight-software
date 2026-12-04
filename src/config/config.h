@@ -13,7 +13,7 @@ struct MissionConfig
 {
     double fuelLevel;
     Position destination;
-    // Aggregate simulated X-BAT avionics/flight-control/propulsion readiness.
+    // Aggregate simulated Z-BAT avionics/flight-control/propulsion readiness.
     bool diagnosticsOk;
     bool powerOk;
     bool navigationOk;

@@ -16,7 +16,7 @@ TELEMETRY_DB = PROJECT_ROOT / "telemetry.db"
 
 ALL_MODULES_AND_EXPECTED_PASS_TEXT = [
     ("fuel", "Fuel check: PASS"),
-    ("diagnostics", "X-BAT diagnostics check: PASS"),
+    ("diagnostics", "Z-BAT diagnostics check: PASS"),
     ("power", "Power check: PASS"),
     ("navigation", "Navigation check: PASS"),
     ("communications", "Communications check: PASS"),

@@ -31,7 +31,7 @@ Purpose: demonstrate C++ debugging, Python automation, failure analysis, test is
 
 **Say:**
 
-> “This is my X-BAT-themed software test prototype. It is a simulator, with no Shield AI flight software or aircraft hardware integration. I’m using it to demonstrate how I would test a system with multiple readiness checks and mission phases.
+> “This is my Z-BAT-themed software test prototype. It is a simulator, with no real flight software or aircraft hardware integration. I’m using it to demonstrate how I would test a system with multiple readiness checks and mission phases.
 >
 > The system under test is C++20. Python drives the compiled executable and dashboard tests, while SQLite records mission evidence. I’ll show a successful mission, inspect a transition in the debugger, then verify an injected failure.”
 
@@ -119,7 +119,7 @@ Stop at five minutes. Invite questions rather than starting a second feature tou
 
 ## Follow-up answers to keep accurate
 
-- **Is this autonomous flight software?** “It is a deterministic software simulator. It does not model aircraft dynamics, hardware timing, sensor fusion, or Hivemind.”
+- **Is this autonomous flight software?** “It is a deterministic software simulator. It does not model aircraft dynamics, hardware timing, or sensor fusion.”
 - **Does the negative test prove everything is safe?** “It verifies a specific software contract under an injected fault. Aircraft-level safety claims require much broader analysis and verification.”
 - **Have you implemented GitLab, Nix, Docker, Kubernetes, or ROS here?** “This repository demonstrates GitHub Actions. Those other tools are not implemented here.” Discuss any separate experience only if it is yours.
 - **What about MISRA?** “There is a cppcheck MISRA check in CI with partial coverage. That does not establish MISRA compliance or aviation certification.”

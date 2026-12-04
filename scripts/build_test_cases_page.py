@@ -57,7 +57,7 @@ def scenario_description(name):
     if base == "test_invalid_destination_blocks_flight":
         return "Invalid configuration: " + (parameter.replace("\\n", "; ").rstrip("; ") or "both destination coordinates are missing") + ". Reject before liftoff."
     if base in {"test_negative_check_returns_real_failure_without_changing_mission", "test_negative_buttons_show_expected_real_failure"}:
-        faults = {"fuel": "empty fuel", "diagnostics": "failed X-BAT diagnostics", "power": "offline power", "navigation": "lost navigation lock", "communications": "communications down", "preparation": "diagnostics failure during preparation", "deployment": "power failure at deployment readiness", "flight": "invalid destination rejected before liftoff", "full": "communications failure aborts the full mission during preparation"}
+        faults = {"fuel": "empty fuel", "diagnostics": "failed Z-BAT diagnostics", "power": "offline power", "navigation": "lost navigation lock", "communications": "communications down", "preparation": "diagnostics failure during preparation", "deployment": "power failure at deployment readiness", "flight": "invalid destination rejected before liftoff", "full": "communications failure aborts the full mission during preparation"}
         return f"Scenario: {faults[parameter]}. Expect process exit code 1 and the matching failure output."
     if parameter:
         return f"Scenario: {parameter}."
@@ -99,7 +99,7 @@ def build():
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>X-BAT Drone Test Cases</title>
+<title>Z-BAT Drone Test Cases</title>
 <style>
 :root { color-scheme: light; --ink:#1a1d29; --muted:#596273; --line:#dde1e8; --accent:#305fc1; }
 * { box-sizing: border-box; }
@@ -135,13 +135,13 @@ footer { margin-top:32px; border-top:1px solid var(--line); padding-top:18px; co
 </head>
 <body><main>
 <header>
-<img class="logo" src="images/ShieldLogo.png" alt="Shield" width="895" height="187">
+<img class="logo" src="images/armor.png" alt="Armor" width="1414" height="424">
 <nav class="back" aria-label="Documentation" style="display:flex;flex-wrap:wrap;gap:10px 24px">
 <a href="/">← Back to dashboard</a>
 <a href="pdd.html">Program Design Document</a>
 <a href="test-case-document.html">Test Case Document</a>
 </nav>
-<h1>X-BAT Drone Test Cases</h1>
+<h1>Z-BAT Drone Test Cases</h1>
 <p class="intro">The complete test-case inventory from the Drone Flight Software test plan: checks, mission phases, coordinate travel, telemetry, and dashboard behavior.</p>
 <p class="note">Static documentation snapshot. These are test definitions, not live pass/fail results. Expand a case to read its source comments and verification criteria.</p>
 </header>

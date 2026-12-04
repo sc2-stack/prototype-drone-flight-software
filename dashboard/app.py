@@ -126,7 +126,7 @@ def run_program(module):
 # Each isolated scenario injects one fault into an otherwise healthy config.
 NEGATIVE_SCENARIOS = {
     "fuel": ("fuelLevel", "0", "Fuel check: FAIL"),
-    "diagnostics": ("diagnosticsOk", "false", "X-BAT diagnostics check: FAIL"),
+    "diagnostics": ("diagnosticsOk", "false", "Z-BAT diagnostics check: FAIL"),
     "power": ("powerOk", "false", "Power check: FAIL"),
     "navigation": ("navigationOk", "false", "Navigation check: FAIL"),
     "communications": ("communicationsOk", "false", "Communications check: FAIL"),

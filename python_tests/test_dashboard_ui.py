@@ -131,7 +131,7 @@ def test_flight_path_does_not_claim_arrival_after_failure(page, dashboard_server
 
 @pytest.mark.parametrize("module, failure", [
     ("fuel", "Fuel check: FAIL"),
-    ("diagnostics", "X-BAT diagnostics check: FAIL"),
+    ("diagnostics", "Z-BAT diagnostics check: FAIL"),
     ("power", "Power check: FAIL"),
     ("navigation", "Navigation check: FAIL"),
     ("communications", "Communications check: FAIL"),

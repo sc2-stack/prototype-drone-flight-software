@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>X-BAT Drone Test Dashboard (0.3 prototype) December 2, 2026</title>
+<title>Z-BAT Drone Test Dashboard (0.3 prototype) December 2, 2026</title>
 <style>
     :root {
         --bg: #ffffff;
@@ -177,8 +177,8 @@
 {%- endmacro %}
 <body>
     <header class="dashboard-header">
-        <img class="brand-logo" src="{{ url_for('static', filename='images/ShieldLogo.png') }}" alt="Shield" width="895" height="187">
-        <h1>X-BAT Drone Test Dashboard (0.3 prototype) December 2, 2026</h1>
+        <img class="brand-logo" src="{{ url_for('static', filename='images/armor.png') }}" alt="Armor" width="1414" height="424">
+        <h1>Z-BAT Drone Test Dashboard (0.3 prototype) December 2, 2026</h1>
         <nav class="documentation-links" aria-label="Documentation">
             <a class="test-cases-link" href="{{ url_for('static', filename='pdd.html') }}">Program Design Document →</a>
             <a class="test-cases-link" href="{{ url_for('static', filename='test-case-document.html') }}">Test Case Document →</a>
@@ -198,7 +198,7 @@
 
         <section class="implementation-group" id="implementation-preparation" aria-labelledby="implementation-preparation-heading">
             <div class="implementation-heading"><h3 id="implementation-preparation-heading">Preparation</h3><code>src/preparation/</code></div>
-            <p class="flight-note">Run each readiness check or the combined preflight review. X-BAT diagnostics use one simulated readiness flag for avionics, flight controls, and propulsion/thrust vectoring.</p>
+            <p class="flight-note">Run each readiness check or the combined preflight review. Z-BAT diagnostics use one simulated readiness flag for avionics, flight controls, and propulsion/thrust vectoring.</p>
             <div class="implementation-headers" aria-hidden="true"><span>Implementation</span><span>Run</span><span>Negative test</span></div>
             <div class="implementation-row">
                 <div class="implementation-source"><code>fuel.cpp</code><span>checkFuel()</span></div>
@@ -209,9 +209,9 @@
             </div>
             <div class="implementation-row">
                 <div class="implementation-source"><code>diagnostics.cpp</code><span>checkDiagnostics()</span></div>
-                <div class="covered-control" id="control-diagnostics"><button class="module-run" data-module="diagnostics" title="Simulated aggregate readiness for avionics, flight controls, and propulsion/thrust vectoring">X-BAT diagnostics</button>
+                <div class="covered-control" id="control-diagnostics"><button class="module-run" data-module="diagnostics" title="Simulated aggregate readiness for avionics, flight controls, and propulsion/thrust vectoring">Z-BAT diagnostics</button>
                     {{ coverage_link('diagnostics') }}</div>
-                <div class="covered-control" id="control-negative-diagnostics"><button class="module-run negative-run" data-negative-check="diagnostics">Fail X-BAT diagnostics</button>
+                <div class="covered-control" id="control-negative-diagnostics"><button class="module-run negative-run" data-negative-check="diagnostics">Fail Z-BAT diagnostics</button>
                     {{ coverage_link('negative-diagnostics') }}</div>
             </div>
             <div class="implementation-row">

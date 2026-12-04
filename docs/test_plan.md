@@ -8,11 +8,11 @@ This document specifies how Drone's flight software is verified: test strategy, 
 
 ## 2. System Overview
 
-Drone is a simulated autonomous drone flight software system (C++20) built specifically to practice the responsibilities in Shield AI's Software Test Automation Engineer posting: building test automation tooling for autonomy/embedded/GNC software, triaging CI failures into clear categories, maintaining integration/SIL test suites, and running tests automatically in CI/CD.
+Drone is a simulated autonomous drone flight software system (C++20) built specifically to practice the responsibilities of a Software Test Automation Engineer: building test automation tooling for autonomy/embedded/GNC software, triaging CI failures into clear categories, maintaining integration/SIL test suites, and running tests automatically in CI/CD.
 
 The system simulates five pre-flight checks (fuel, diagnostics, power, navigation, communications) gating launch, a deployment-readiness recheck (power, navigation, communications) gating payload release, and a pure state-machine transition function (`step()`) that makes every mission decision. 104 automated cases cover it — 42 in C++ (GoogleTest/CTest) and 62 in Python (pytest) — plus a Flask dashboard that runs any individual check, any mission phase, or the full mission, and displays the real SQLite telemetry log it produces.
 
-The diagnostics check represents simulated X-BAT avionics, flight-control, and propulsion/thrust-vectoring readiness. It remains one aggregate `diagnosticsOk` input; the suite verifies module dispatch and that a false result blocks launch, not actual aircraft hardware behavior.
+The diagnostics check represents simulated Z-BAT avionics, flight-control, and propulsion/thrust-vectoring readiness. It remains one aggregate `diagnosticsOk` input; the suite verifies module dispatch and that a false result blocks launch, not actual aircraft hardware behavior.
 
 ## 3. Test Strategy
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>X-BAT Drone Test Cases</title>
+<title>Z-BAT Drone Test Cases</title>
 <style>
 :root { color-scheme: light; --ink:#1a1d29; --muted:#596273; --line:#dde1e8; --accent:#305fc1; }
 * { box-sizing: border-box; }
@@ -39,13 +39,13 @@ footer { margin-top:32px; border-top:1px solid var(--line); padding-top:18px; co
 </head>
 <body><main>
 <header>
-<img class="logo" src="images/ShieldLogo.png" alt="Shield" width="895" height="187">
+<img class="logo" src="images/armor.png" alt="Armor" width="1414" height="424">
 <nav class="back" aria-label="Documentation" style="display:flex;flex-wrap:wrap;gap:10px 24px">
 <a href="/">← Back to dashboard</a>
 <a href="pdd.html">Program Design Document</a>
 <a href="test-case-document.html">Test Case Document</a>
 </nav>
-<h1>X-BAT Drone Test Cases</h1>
+<h1>Z-BAT Drone Test Cases</h1>
 <p class="intro">The complete test-case inventory from the Drone Flight Software test plan: checks, mission phases, coordinate travel, telemetry, and dashboard behavior.</p>
 <p class="note">Static documentation snapshot. These are test definitions, not live pass/fail results. Expand a case to read its source comments and verification criteria.</p>
 </header>
@@ -58,7 +58,7 @@ footer { margin-top:32px; border-top:1px solid var(--line); padding-top:18px; co
 <h2>Test-case inventory</h2>
 <div class="controls" role="search" aria-label="Filter test cases">
 <label>Search<input id="search" type="search" placeholder="Search ID, name, scenario, or user story…"></label>
-<label>Dashboard control<select id="control"><option value="">All controls</option><option value="program">Program overview and validation</option><option value="fuel">Fuel</option><option value="diagnostics">X-BAT diagnostics</option><option value="power">Power</option><option value="navigation">Navigation</option><option value="communications">Communications</option><option value="preparation">Preparation</option><option value="deployment">Deployment</option><option value="flight">Flight</option><option value="full">Full Mission</option><option value="negative-fuel">Negative: Empty fuel</option><option value="negative-diagnostics">Negative: Fail X-BAT diagnostics</option><option value="negative-power">Negative: Power offline</option><option value="negative-navigation">Negative: Navigation lock lost</option><option value="negative-communications">Negative: Communications down</option><option value="negative-preparation">Negative: Fail preparation</option><option value="negative-deployment">Negative: Fail deployment</option><option value="negative-flight">Negative: Invalid flight destination</option><option value="negative-full">Negative: Fail full mission</option><option value="flight-path">Flight path</option><option value="database">Telemetry database</option><option value="cpp">C++ test suite</option><option value="python">Python test suite</option><option value="cpp-failure">C++ suite failure demo</option><option value="python-failure">Python suite failure demo</option></select></label>
+<label>Dashboard control<select id="control"><option value="">All controls</option><option value="program">Program overview and validation</option><option value="fuel">Fuel</option><option value="diagnostics">Z-BAT diagnostics</option><option value="power">Power</option><option value="navigation">Navigation</option><option value="communications">Communications</option><option value="preparation">Preparation</option><option value="deployment">Deployment</option><option value="flight">Flight</option><option value="full">Full Mission</option><option value="negative-fuel">Negative: Empty fuel</option><option value="negative-diagnostics">Negative: Fail Z-BAT diagnostics</option><option value="negative-power">Negative: Power offline</option><option value="negative-navigation">Negative: Navigation lock lost</option><option value="negative-communications">Negative: Communications down</option><option value="negative-preparation">Negative: Fail preparation</option><option value="negative-deployment">Negative: Fail deployment</option><option value="negative-flight">Negative: Invalid flight destination</option><option value="negative-full">Negative: Fail full mission</option><option value="flight-path">Flight path</option><option value="database">Telemetry database</option><option value="cpp">C++ test suite</option><option value="python">Python test suite</option><option value="cpp-failure">C++ suite failure demo</option><option value="python-failure">Python suite failure demo</option></select></label>
 <label>Suite<select id="suite"><option value="">All suites</option><option>C++</option><option>Python</option></select></label>
 <label>Test type<select id="category"><option value="">All types</option><option>Unit</option><option>Integration</option><option>Regression</option><option>End-to-end</option></select></label>
 <label>Priority<select id="priority"><option value="">All priorities</option><option>P0</option><option>P1</option><option>P2</option></select></label>
@@ -286,7 +286,7 @@ footer { margin-top:32px; border-top:1px solid var(--line); padding-top:18px; co
   <h3><code>PrepareForFlightIntegration.ReturnsFalseWhenDiagnosticsFail</code></h3>
   <p class="metadata">C++ · Integration · User story: US-FSM-001</p>
   
-  <p class="dashboard-links">Dashboard: <a href="/#control-diagnostics">X-BAT diagnostics</a> · <a href="/#control-preparation">Preparation</a> · <a href="/#control-full">Full Mission</a> · <a href="/#control-negative-diagnostics">Negative: Fail X-BAT diagnostics</a> · <a href="/#control-negative-preparation">Negative: Fail preparation</a> · <a href="/#control-cpp">C++ test suite</a></p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-diagnostics">Z-BAT diagnostics</a> · <a href="/#control-preparation">Preparation</a> · <a href="/#control-full">Full Mission</a> · <a href="/#control-negative-diagnostics">Negative: Fail Z-BAT diagnostics</a> · <a href="/#control-negative-preparation">Negative: Fail preparation</a> · <a href="/#control-cpp">C++ test suite</a></p>
   <details><summary>Purpose and verification criteria</summary><p>Priority: P0 - proves a real diagnostics failure actually blocks the mission Entry: a real MissionConfig with diagnosticsOk = false, every other check true Exit: prepareForFlight returns false</p><p class="source">Source: <code>tests/tests.cpp:329</code></p></details>
 </article>
 <article class="case" id="TC-029" data-suite="C++" data-category="Integration" data-priority="P0" data-controls="power preparation full negative-power cpp">
@@ -422,7 +422,7 @@ footer { margin-top:32px; border-top:1px solid var(--line); padding-top:18px; co
   <h3><code>test_run_program_each_module_succeeds[diagnostics]</code></h3>
   <p class="metadata">Python · Integration · User story: US-DSH-001</p>
   <p class="scenario">Scenario: diagnostics.</p>
-  <p class="dashboard-links">Dashboard: <a href="/#control-diagnostics">X-BAT diagnostics</a> · <a href="/#control-python">Python test suite</a></p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-diagnostics">Z-BAT diagnostics</a> · <a href="/#control-python">Python test suite</a></p>
   <details><summary>Purpose and verification criteria</summary><p>Priority: P0 - proves every module the dashboard can run actually works, not just the one or two that happened to get tested first. All 8 buttons in the UI are backed by this same route - without this, a typo in any one of main.cpp&#x27;s module-dispatch branches would ship silently.</p><p>Entry: POST /run/program/&lt;module&gt; for each of the 8 valid modules, against the real, committed mission.cfg (every check passes there).</p><p>Exit: status 200, ok is true, and the real output contains that module&#x27;s own expected pass message.</p><p class="source">Source: <code>python_tests/test_dashboard_routes.py:44</code></p></details>
 </article>
 <article class="case" id="TC-046" data-suite="Python" data-category="Integration" data-priority="P0" data-controls="power python">
@@ -709,8 +709,8 @@ footer { margin-top:32px; border-top:1px solid var(--line); padding-top:18px; co
   <div class="case-top"><a class="case-id" href="#TC-081">TC-081</a><span class="priority P0">P0</span></div>
   <h3><code>test_negative_check_returns_real_failure_without_changing_mission[diagnostics]</code></h3>
   <p class="metadata">Python · Integration · User story: US-DSH-001</p>
-  <p class="scenario">Scenario: failed X-BAT diagnostics. Expect process exit code 1 and the matching failure output.</p>
-  <p class="dashboard-links">Dashboard: <a href="/#control-negative-diagnostics">Negative: Fail X-BAT diagnostics</a> · <a href="/#control-python">Python test suite</a></p>
+  <p class="scenario">Scenario: failed Z-BAT diagnostics. Expect process exit code 1 and the matching failure output.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-negative-diagnostics">Negative: Fail Z-BAT diagnostics</a> · <a href="/#control-python">Python test suite</a></p>
   <details><summary>Purpose and verification criteria</summary><p>P0: inject one unhealthy input; real check exits 1, preserving config and telemetry.</p><p class="source">Source: <code>python_tests/test_dashboard_routes.py:155</code></p></details>
 </article>
 <article class="case" id="TC-082" data-suite="Python" data-category="Integration" data-priority="P0" data-controls="negative-power python">
@@ -789,8 +789,8 @@ footer { margin-top:32px; border-top:1px solid var(--line); padding-top:18px; co
   <div class="case-top"><a class="case-id" href="#TC-091">TC-091</a><span class="priority P0">P0</span></div>
   <h3><code>test_negative_buttons_show_expected_real_failure[diagnostics]</code></h3>
   <p class="metadata">Python · End-to-end · User story: US-DSH-001</p>
-  <p class="scenario">Scenario: failed X-BAT diagnostics. Expect process exit code 1 and the matching failure output.</p>
-  <p class="dashboard-links">Dashboard: <a href="/#control-negative-diagnostics">Negative: Fail X-BAT diagnostics</a> · <a href="/#control-python">Python test suite</a></p>
+  <p class="scenario">Scenario: failed Z-BAT diagnostics. Expect process exit code 1 and the matching failure output.</p>
+  <p class="dashboard-links">Dashboard: <a href="/#control-negative-diagnostics">Negative: Fail Z-BAT diagnostics</a> · <a href="/#control-python">Python test suite</a></p>
   <details><summary>Purpose and verification criteria</summary><p>P0: each negative button runs the real failing check and renders its exit code.</p><p class="source">Source: <code>python_tests/test_dashboard_ui.py:143</code></p></details>
 </article>
 <article class="case" id="TC-092" data-suite="Python" data-category="End-to-end" data-priority="P0" data-controls="negative-power python">

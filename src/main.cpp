@@ -49,7 +49,7 @@ namespace
         if (std::strcmp(module, "diagnostics") == 0)
         {
             bool passed = checkDiagnostics(config.diagnosticsOk);
-            printResult("X-BAT diagnostics check", passed);
+            printResult("Z-BAT diagnostics check", passed);
             return passed ? 0 : 1;
         }
 
